@@ -248,7 +248,6 @@ body::before {
 /* ------------------------------------------------------------------ glass photo */
 .glass-photo {
   position: relative;
-  margin: 0;
   overflow: hidden;
   border-radius: 2rem;
   border: 1px solid var(--glass-border);
@@ -381,6 +380,110 @@ body::before {
 .neu-primary-lg {
   padding: 0.8rem 1.1rem;
   font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------------------------------- brand */
+/* HireLocal + QuickHire, sized to sit on one baseline in any header */
+.brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  text-decoration: none;
+  /* never let a tight header squeeze the words together */
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* The product name, set exactly like the brand name and differing only in
+   colour. #b04f18 keeps a readable 4.6:1 against the cream header. */
+.brand-quick {
+  color: #b04f18;
+}
+
+/* the one gradient in the type: reserved for the last line of a hero */
+.text-warm {
+  background-image: linear-gradient(118deg, #a8471b 8%, #e2842f 58%, #b8501a 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* a soft warm halo behind a hero or a featured panel */
+.halo {
+  position: relative;
+  isolation: isolate;
+}
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: -18% -8% auto -12%;
+  height: 62%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 174, 114, 0.55), transparent 78%);
+  filter: blur(28px);
+}
+
+/* ------------------------------------------------------------------- quick hire
+   The one badge that carries the product promise: a shift that can start
+   today or this week, not a month-long recruitment. */
+.quick-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 96, 31, 0.32);
+  background-color: rgba(255, 236, 221, 0.9);
+  color: var(--brand);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.quick-badge::before {
+  content: "";
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(201, 96, 31, 0.16);
+}
+
+/* ---------------------------------------------------------------- small lifts
+   Cards and photo panes answer the pointer with a 2px rise and a deeper
+   shadow. Nothing moves on touch or for anyone who asked for less motion. */
+.glass-plate,
+.glass-photo {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-plate:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 46px -30px rgba(70, 50, 28, 0.46), var(--glass-inner), var(--glass-ring);
+  }
+  .glass-photo:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* keyboard users get the same "where am I" cue the pointer gets */
+.neu-btn:focus-visible,
+.neu-primary:focus-visible,
+.neu-chip:focus-visible,
+.brand-lockup:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* a hairline that fades at both ends, used to separate hero bands */
+.rule-fade {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--hairline) 18%, var(--hairline) 82%, transparent);
 }
 
 /* -------------------------------------------------------------------- motion */

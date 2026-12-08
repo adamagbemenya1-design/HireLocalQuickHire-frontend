@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { isEmployer, isSeeker } from '../lib/roles'
+import { isQuickHire } from '../components/Cards.jsx'
+
+import Brand from '../components/Brand.jsx'
 
 export default function JobPage() {
   const { id } = useParams()
@@ -8,10 +12,24 @@ export default function JobPage() {
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
 
-  const [form, setForm] = useState({ name: '', phone: '', experience: '', message: '' })
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    location: localStorage.getItem('hl_location') || '',
+    experience: '',
+    message: ''
+  })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(null)
+  const [me, setMe] = useState(null)
+  const employer = isEmployer(me)
+
+  /* reporting a listing needs an account: it is the cheapest spam filter */
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportForm, setReportForm] = useState({ reason: 'Fake job', details: '' })
+  const [reportError, setReportError] = useState('')
+  const [reportDone, setReportDone] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -36,12 +54,15 @@ export default function JobPage() {
     let cancelled = false
     api('/auth/me')
       .then(res => {
-        if (cancelled || res.user?.role !== 'seeker') return
+        if (cancelled) return
+        setMe(res.user)
+        if (!isSeeker(res.user)) return
         setForm(f => ({
           ...f,
           name: f.name || res.user.full_name || '',
           phone: f.phone || res.user.phone || '',
-          experience: f.experience || res.user.headline || ''
+          location: f.location || res.user.location || '',
+          experience: f.experience || ''
         }))
       })
       .catch(() => {})
@@ -52,6 +73,10 @@ export default function JobPage() {
 
   async function submit(e) {
     e.preventDefault()
+    if (employer) {
+      setError('Employer accounts cannot apply to roles — manage your applicants from the dashboard.')
+      return
+    }
     setError('')
     setSubmitting(true)
     try {
@@ -59,6 +84,7 @@ export default function JobPage() {
         method: 'POST',
         body: JSON.stringify(form)
       })
+      localStorage.setItem('hl_location', form.location)
       setSubmitted(res.application)
     } catch (err) {
       setError(err.message)
@@ -125,7 +151,14 @@ export default function JobPage() {
                     <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
                       Hiring at
                     </div>
-                    <div className="text-sm font-semibold text-ink">{job.business_name}</div>
+                    <div className="text-sm font-semibold text-ink">
+                      {job.business_name}
+                      {job.business_verified && (
+                        <span className="ml-1 text-brand" title="Verified business">
+                          ✓
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <span
@@ -144,10 +177,16 @@ export default function JobPage() {
                 {job.title}
               </h1>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {isQuickHire(job) && <span className="quick-badge">Quick hire</span>}
                 {job.location && <Meta icon="pin">{job.location}</Meta>}
                 {job.job_type && <Meta icon="clock">{job.job_type}</Meta>}
                 {job.pay && <Meta icon="cash">{job.pay}</Meta>}
+                {job.category && <Meta icon="tag">{job.category}</Meta>}
+                {(job.start_date || job.shift) && (
+                  <Meta icon="clock">{[job.start_date, job.shift].filter(Boolean).join(' · ')}</Meta>
+                )}
+                {job.headcount > 1 && <Meta icon="people">{job.headcount} people needed</Meta>}
               </div>
             </section>
 
@@ -166,6 +205,28 @@ export default function JobPage() {
               Your application goes directly to {job.business_name}. HireLocal does not charge candidates and does not
               share your details with anyone else.
             </p>
+
+            {/* anyone can flag a listing; the admin queue decides what happens */}
+            <div className="flex flex-wrap items-center gap-2 px-1">
+              {reportDone ? (
+                <span className="text-xs font-medium text-brand">{reportDone}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!me) {
+                      setReportDone('Log in to report this listing.')
+                      return
+                    }
+                    setReportError('')
+                    setReportOpen(true)
+                  }}
+                  className="text-xs font-semibold text-ink-muted underline decoration-line hover:text-danger"
+                >
+                  Report this listing
+                </button>
+              )}
+            </div>
           </div>
 
           <aside className="rise rise-1 lg:sticky lg:top-24">
@@ -209,7 +270,25 @@ export default function JobPage() {
               </div>
             )}
 
-            {!closed && !submitted && (
+            {!closed && !submitted && employer && (
+              <div className="neu-inset rounded-[1.5rem] p-6">
+                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-2xl text-ink-soft">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                    <path d="M4 19h16M6 19V7h12v12M10 11h4M10 15h4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <h2 className="mt-4 text-[17px] font-bold tracking-tight text-ink">You’re signed in as an employer</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  Employer accounts post roles and review applicants — they don’t apply for them. Open your dashboard
+                  to manage your own listings, or log in with a job seeker account to apply.
+                </p>
+                <Link to="/dashboard" className="neu-btn neu-btn-sm mt-5 rounded-xl">
+                  Go to my dashboard
+                </Link>
+              </div>
+            )}
+
+            {!closed && !submitted && !employer && (
               <div className="neu rounded-[1.5rem] p-6">
                 <h2 className="text-[17px] font-bold tracking-tight text-ink">Apply for this job</h2>
                 <p className="mt-1 text-sm text-ink-muted">No account needed — just your name and phone number.</p>
@@ -233,6 +312,17 @@ export default function JobPage() {
                       onChange={e => setForm({ ...form, phone: e.target.value })}
                       placeholder="e.g. 024 111 2233"
                       inputMode="tel"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink-soft">Where do you live?</label>
+                    <input
+                      className="field rounded-xl"
+                      value={form.location}
+                      onChange={e => setForm({ ...form, location: e.target.value })}
+                      placeholder="e.g. Nima, Accra"
+                      autoComplete="address-level2"
                       required
                     />
                   </div>
@@ -274,6 +364,90 @@ export default function JobPage() {
           </aside>
         </div>
       </main>
+      {reportOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(44,32,24,0.2)] p-4 py-10 backdrop-blur-md"
+          onClick={() => setReportOpen(false)}
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report this listing"
+            className="neu relative w-full max-w-sm rounded-[2rem] p-6"
+            onClick={e => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-bold tracking-tight text-ink">Report this listing</h2>
+            <p className="mt-1 text-sm text-ink-muted">An admin reviews every report.</p>
+
+            <form
+              onSubmit={async e => {
+                e.preventDefault()
+                setReportError('')
+                try {
+                  await api('/reports', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      target_type: 'job',
+                      target_id: job.id,
+                      reason: reportForm.reason,
+                      details: reportForm.details
+                    })
+                  })
+                  setReportOpen(false)
+                  setReportDone('Report sent. Thank you.')
+                } catch (err) {
+                  setReportError(err.message)
+                }
+              }}
+              className="mt-4 space-y-3"
+            >
+              <div>
+                <label className="mb-2 block text-sm font-medium text-ink-soft">What is wrong?</label>
+                <select
+                  className="field rounded-xl"
+                  value={reportForm.reason}
+                  onChange={e => setReportForm({ ...reportForm, reason: e.target.value })}
+                >
+                  {['Fake job', 'Scam or fraud', 'Asking for money', 'Offensive content', 'Harassment', 'Something else'].map(
+                    reason => (
+                      <option key={reason} value={reason}>
+                        {reason}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium text-ink-soft">
+                  Details <span className="font-normal text-ink-faint">optional</span>
+                </label>
+                <textarea
+                  className="field rounded-xl"
+                  rows="3"
+                  maxLength="1000"
+                  value={reportForm.details}
+                  onChange={e => setReportForm({ ...reportForm, details: e.target.value })}
+                  placeholder="Anything the admin should know"
+                />
+              </div>
+              {reportError && (
+                <p className="neu-inset rounded-xl px-3 py-2 text-sm font-medium text-danger">{reportError}</p>
+              )}
+              <button type="submit" className="neu-primary w-full rounded-xl">
+                Send report
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="neu-btn w-full rounded-xl"
+              >
+                Cancel
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -282,12 +456,7 @@ function Header({ business }) {
   return (
     <header className="glass-bar sticky top-0 z-20">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link to="/" className="flex items-baseline gap-1.5">
-          <span className="font-display text-[17px] font-semibold leading-none tracking-tight text-ink">
-            HireLocal
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-        </Link>
+        <Brand size="md" />
         {business && <span className="hidden text-sm font-medium text-ink-muted sm:block">{business}</span>}
       </div>
     </header>
@@ -314,6 +483,20 @@ function Meta({ children, icon }) {
           <>
             <rect x="2.5" y="5.5" width="15" height="9" rx="2" />
             <circle cx="10" cy="10" r="1.7" />
+          </>
+        )}
+        {icon === 'tag' && (
+          <>
+            <path d="M3 10.2V4.5a1.5 1.5 0 011.5-1.5h5.7a1.5 1.5 0 011.06.44l5.3 5.3a1.5 1.5 0 010 2.12l-5.7 5.7a1.5 1.5 0 01-2.12 0l-5.3-5.3A1.5 1.5 0 013 10.2z" strokeLinejoin="round" />
+            <circle cx="7" cy="7" r="1.1" />
+          </>
+        )}
+        {icon === 'people' && (
+          <>
+            <circle cx="7.5" cy="8" r="2.4" />
+            <path d="M3 16c0-2.2 2-3.6 4.5-3.6S12 13.8 12 16" strokeLinecap="round" />
+            <circle cx="14" cy="8.5" r="1.8" />
+            <path d="M13 12.6c2 .2 3.5 1.4 3.5 3.2" strokeLinecap="round" />
           </>
         )}
       </svg>

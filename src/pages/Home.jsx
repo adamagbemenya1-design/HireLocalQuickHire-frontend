@@ -1,29 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import { JobCard, PersonCard } from '../components/Cards.jsx'
+import Brand from '../components/Brand.jsx'
+import { isSeeker, isEmployer } from '../lib/roles.js'
+import { setToken, clearToken } from '../lib/session.js'
 
-const FEATURES = [
-  {
-    title: 'One apply link',
-    desc: 'Share it on WhatsApp or hand it to walk-ins. Every application lands in the same place.',
-    icon: 'link'
-  },
-  {
-    title: 'A pipeline that shows progress',
-    desc: 'Move people from new to shortlisted, contacted, hired or rejected — without a spreadsheet.',
-    icon: 'stack'
-  },
-  {
-    title: 'Apply once, apply anywhere',
-    desc: 'Job seekers keep one profile and apply to any open role on the board in a single tap.',
-    icon: 'spark'
-  }
-]
-
-const STAGES = ['New', 'Shortlisted', 'Contacted', 'Hired']
-
-const EMPTY_FORM = { business_name: '', full_name: '', phone: '', headline: '', email: '', password: '' }
+const EMPTY_FORM = { business_name: '', full_name: '', phone: '', skills: '', email: '', password: '' }
 
 export default function Home() {
   const nav = useNavigate()
@@ -32,22 +14,16 @@ export default function Home() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [openJobs, setOpenJobs] = useState(null)
-  const [hired, setHired] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
-  const [showAllJobs, setShowAllJobs] = useState(false)
-  const [showAllHired, setShowAllHired] = useState(false)
+  const [me, setMe] = useState(null)
 
+  /* a signed-in visitor keeps browsing the public page;
+     the header just offers the way back into their account */
   useEffect(() => {
     api('/auth/me')
-      .then(res => nav(res.user.role === 'seeker' ? '/find-work' : '/dashboard'))
+      .then(res => setMe(res.user))
       .catch(() => {})
-  }, [nav])
-
-  useEffect(() => {
-    api('/public/jobs').then(res => setOpenJobs(res.jobs)).catch(() => setOpenJobs([]))
-    api('/public/hired').then(res => setHired(res.hired)).catch(() => setHired([]))
   }, [])
 
   /* the account form lives in a dialog now: lock the page and close on Escape */
@@ -72,12 +48,32 @@ export default function Home() {
     try {
       const res =
         mode === 'signup'
-          ? await api('/auth/signup', { method: 'POST', body: JSON.stringify({ ...form, role }) })
+          ? await api('/auth/signup', {
+              method: 'POST',
+              body: JSON.stringify({
+                /* the backend schema calls the field name, and the seeker role "jobseeker" */
+                name: role === 'employer' ? form.business_name : form.full_name,
+                email: form.email,
+                password: form.password,
+                /* the seeker's number is saved on the account so one-tap
+                   applications can reach them without asking again */
+                phone: role === 'seeker' ? form.phone : undefined,
+                /* skills are optional at signup; a comma list keeps the
+                   dialog short and makes the worker findable right away */
+                skills: role === 'seeker' ? form.skills : undefined,
+                role: role === 'seeker' ? 'jobseeker' : role
+              })
+            })
           : await api('/auth/login', {
               method: 'POST',
               body: JSON.stringify({ email: form.email, password: form.password })
             })
-      nav(res.user.role === 'seeker' ? '/find-work' : '/dashboard')
+      /* keep the token so a refresh still knows who you are */
+      if (res.token) setToken(res.token)
+      /* stay on this page after signing in so both roles can keep browsing */
+      setMe(res.user)
+      setAuthOpen(false)
+      setForm(EMPTY_FORM)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -85,9 +81,41 @@ export default function Home() {
     }
   }
 
+  async function logout() {
+    await api('/auth/logout', { method: 'POST' }).catch(() => {})
+    clearToken()
+    setMe(null)
+    setMenuOpen(false)
+    nav('/')
+  }
+
+  /* an admin goes straight to the console rather than being bounced through
+     the employer dashboard, which would redirect them a moment later */
+  const accountPath = me && (isSeeker(me) ? '/find-work' : me.role === 'admin' ? '/admin' : '/dashboard')
+  const accountLabel = me && (isSeeker(me) ? 'Find work' : me.role === 'admin' ? 'Admin console' : 'My dashboard')
+  /* an employer is here to manage their own roles, so the job board steps aside */
+  const hideWork = isEmployer(me)
+
   const switchMode = next => {
     setMode(next)
     setError('')
+  }
+
+  /* "Post work": a business goes straight to its dashboard, a visitor is
+     asked to open a business account, and a signed-in worker is shown the
+     other side of the board instead of a form they cannot use. */
+  function goHire() {
+    if (!me) return openAccount('signup', 'employer')
+    if (isEmployer(me)) return nav('/dashboard')
+    nav('/workers')
+  }
+
+  /* "Find work" sends a signed-in seeker to their board and a visitor to
+     the sign-up form, already set to the job seeker role. */
+  function goFindWork() {
+    if (!me) return openAccount('signup', 'seeker')
+    if (isSeeker(me)) return nav('/find-work')
+    document.getElementById('available-work')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   /* menu items open the account dialog in the right state */
@@ -103,21 +131,13 @@ export default function Home() {
     <div id="top" className="min-h-screen">
       <header className="glass-bar sticky top-0 z-40">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <a href="#top" className="flex items-baseline gap-1.5">
-            <span className="font-display text-[19px] font-semibold leading-none tracking-tight text-ink">
-              HireLocal
-            </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          <a href="#top" aria-label="HireLocal QuickHire — top of page">
+            <Brand size="md" to={null} />
           </a>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openAccount('login')}
-              className="neu-sm inline-flex h-10 shrink-0 items-center rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand sm:px-4"
-            >
-              Log in
-            </button>
+            {/* No account button here: signing in and the account links live
+                in the menu, so the header carries only the brand and the menu. */}
             <button
               type="button"
               onClick={() => setMenuOpen(v => !v)}
@@ -141,140 +161,186 @@ export default function Home() {
 
         {menuOpen && (
           <div className="mx-auto max-w-6xl px-6 pb-5">
-            <nav id="site-menu" className="neu rounded-2xl p-2">
-              <a
-                href="#available-work"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
+                        <nav id="site-menu" className="neu rounded-2xl p-2">
+              <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                HireLocal
+              </div>
+              <button
+                type="button"
+                onClick={() => { setMenuOpen(false); openAccount('signup', 'employer') }}
+                className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
               >
-                Available work
-                {openJobs && openJobs.length > 0 && (
-                  <span className="text-[11px] font-bold text-ink-faint">{openJobs.length}</span>
-                )}
-              </a>
-              <a
-                href="#recently-hired"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
+                Sign up as an employer
+                <span className="text-[11px] font-medium text-ink-faint">Post long-term roles</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMenuOpen(false); openAccount('signup', 'seeker') }}
+                className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
               >
-                Recently hired
-                {hired && hired.length > 0 && (
-                  <span className="text-[11px] font-bold text-ink-faint">{hired.length}</span>
-                )}
-              </a>
+                Sign up as a job seeker
+                <span className="text-[11px] font-medium text-ink-faint">Find work</span>
+              </button>
 
               <div className="my-2 h-px bg-line opacity-40" />
 
-              <button
-                type="button"
-                onClick={() => openAccount('signup', 'employer')}
+              <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                QuickHire
+              </div>
+              <Link
+                to="/workers"
+                onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
               >
-                I’m hiring
-                <span className="text-[11px] font-medium text-ink-faint">Post a role</span>
-              </button>
+                Find workers
+                <span className="text-[11px] font-medium text-ink-faint">Browse handy workers</span>
+              </Link>
               <button
                 type="button"
-                onClick={() => openAccount('signup', 'seeker')}
+                onClick={() => { setMenuOpen(false); openAccount('signup', 'seeker') }}
                 className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
               >
-                I’m looking for work
-                <span className="text-[11px] font-medium text-ink-faint">One-tap apply</span>
+                Post as a worker
+                <span className="text-[11px] font-medium text-ink-faint">Create your worker profile</span>
               </button>
-              <button
-                type="button"
-                onClick={() => openAccount('login')}
+              <Link
+                to="/quick-hire"
+                onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
               >
-                Log in
-                <span className="text-[11px] font-medium text-ink-faint">Existing account</span>
-              </button>
+                Post a job
+                <span className="text-[11px] font-medium text-ink-faint">Quick hire, no account</span>
+              </Link>
+
+              {!me && (
+                <>
+                  <div className="my-2 h-px bg-line opacity-40" />
+                  <button
+                    type="button"
+                    onClick={() => { setMenuOpen(false); openAccount('login') }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
+                  >
+                    Log in
+                    <span className="text-[11px] font-medium text-ink-faint">Existing account</span>
+                  </button>
+                </>
+              )}
+
+              {me && (
+                <>
+                  <div className="my-2 h-px bg-line opacity-40" />
+                  <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+                    <span className="truncate text-sm font-semibold text-ink">
+                      {me.full_name || me.business_name || me.email}
+                    </span>
+                    <span className="neu-inset shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold text-ink-soft">
+                      {isSeeker(me) ? 'Job seeker' : me.role === 'admin' ? 'Admin' : 'Employer'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setMenuOpen(false); nav(accountPath) }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-brand"
+                  >
+                    {accountLabel}
+                    <span className="text-[11px] font-medium text-ink-faint">Your account</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-danger"
+                  >
+                    Log out
+                    <span className="text-[11px] font-medium text-ink-faint">{me.email}</span>
+                  </button>
+                </>
+              )}
             </nav>
           </div>
         )}
       </header>
 
-      <main className="mx-auto grid max-w-6xl items-start gap-12 px-6 pb-14 pt-4 lg:grid-cols-[1.05fr_440px] lg:gap-16 lg:pt-8">
-        <section className="neu rise rounded-[1.75rem] p-6 sm:p-8">
-          <h1 className="text-[2.55rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[3.35rem]">
-            Find work.
-            <br />
-            Fill a role.
-            <br />
-            <span className="text-brand">Stay local.</span>
-          </h1>
+      {/* The hero stays for everyone: it now carries the brand and the two
+         ways in, so hiding it for a signed-in employer left the page looking
+         half-empty. The board below is still hidden for employers, who have
+         their own dashboard. */}
+      <main className="mx-auto max-w-6xl px-4 pb-4 pt-4 sm:px-6 lg:pt-8">
+        {/* a wide, short card: the headline on the left, the pitch on the right, the three cards in one row below */}
+        <section className="neu halo rise rounded-[1.5rem] p-5 sm:rounded-[1.75rem] sm:p-8">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-10">
+            <div>
+              {/* three steps of size rather than one jump: 26px fits the
+                  longest line ("Fill a shift today.") on a 320px screen, and
+                  the desktop size is unchanged */}
+              <h1 className="text-[clamp(1.4rem,7.2vw,1.65rem)] font-extrabold leading-[1.14] tracking-[-0.03em] text-ink sm:text-[2.6rem] sm:leading-[1.06] lg:text-[3.35rem] lg:leading-[1.04] lg:tracking-[-0.035em]">
+                Post a job today.
+                <br />
+                Get hired quickly.
+                <br />
+                <span className="text-warm">Stay local.</span>
+              </h1>
+            </div>
 
-          <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-ink-soft">
-            HireLocal is the hiring board for neighbourhood businesses. Employers post a role and get one tidy
-            pipeline. Job seekers keep one profile and apply to any open role in a tap.
-          </p>
+            <div className="lg:pb-1">
+              <p className="text-[14.5px] leading-relaxed text-ink-soft sm:text-[16px]">
+                <strong className="text-ink">HireLocal</strong> connects people who need work done with people who can
+                do it, same day. Employers post a role; workers apply in one tap.
+              </p>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft sm:text-[16px]">
+                <strong className="text-ink">QuickHire</strong> is the no-signup way to post a single one-off job: a
+                leaking tap, a weekend shift, a quick repair. Longer-term roles need an employer account.
+              </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-1.5 gap-y-2">
-            {STAGES.map((stage, i) => (
-              <div key={stage} className="flex items-center gap-1.5">
-                <span className="neu-sm rounded-full px-3.5 py-1.5 text-xs font-semibold text-ink-soft">{stage}</span>
-                {i < STAGES.length - 1 && (
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="h-3 w-3 text-line"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M6 3l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
+              {/* the two products, side by side */}
+              <div className="mt-5 flex flex-col gap-2 sm:mt-6 sm:flex-row sm:flex-wrap">
+                <button
+                  type="button"
+                  onClick={goHire}
+                  className="neu-primary neu-primary-lg w-full rounded-xl sm:w-auto"
+                >
+                  HireLocal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => nav('/quick-hire')}
+                  className="neu-btn w-full rounded-xl sm:w-auto"
+                >
+                  QuickHire
+                </button>
               </div>
-            ))}
+              {!hideWork && (
+                <p className="mt-3 text-[12px] text-ink-muted">
+                  Looking for work?{' '}
+                  <button
+                    type="button"
+                    onClick={goFindWork}
+                    className="font-semibold text-brand hover:underline"
+                  >
+                    Find work
+                  </button>
+                  .
+                </p>
+              )}
+
+            </div>
           </div>
 
-          <dl className="mt-10 space-y-6">
-            {FEATURES.map(f => (
-              <div key={f.title} className="flex gap-4">
-                <span className="neu-sm flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-brand">
-                  <FeatureIcon name={f.icon} />
-                </span>
-                <div className="pt-0.5">
-                  <dt className="text-[15px] font-semibold text-ink">{f.title}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-ink-soft">{f.desc}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
         </section>
 
-        {/* two photos, each about half the height of the copy card beside them */}
-        <div className="rise rise-1 grid gap-4">
-          <figure className="glass-photo">
-            <img
-              src="/hired-hero.jpg"
-              alt="A tailor handing over an apron and fabric to a new employee on her first day in the shop"
-              width="880"
-              height="1184"
-              className="h-[238px] w-full object-cover object-center sm:h-[300px] lg:h-[344px]"
-            />
-            <figcaption className="glass-caption">
-              <span className="text-[13px] font-bold text-ink">First day on the job</span>
-              <span className="text-[11px] font-medium text-ink-muted">Hired through HireLocal</span>
-            </figcaption>
-          </figure>
-
-          <figure className="glass-photo">
-            <img
-              src="/hired-shop.jpg"
-              alt="A shop assistant arranging fabric in a small neighbourhood tailoring shop"
-              width="1184"
-              height="880"
-              loading="lazy"
-              decoding="async"
-              className="h-[238px] w-full object-cover object-center sm:h-[300px] lg:h-[344px]"
-            />
-            <figcaption className="glass-caption">
-              <span className="text-[13px] font-bold text-ink">Posted in minutes</span>
-              <span className="text-[11px] font-medium text-ink-muted">Kente &amp; Co. Tailoring</span>
-            </figcaption>
-          </figure>
-        </div>
+        {/* one slim photo strip under the card, about half the height it used to take */}
+        <figure className="glass-photo rise rise-1 mt-6 sm:mt-8">
+          <img
+            src="/hired-hero.jpg"
+            alt="A carpenter measuring and cutting wood in a workshop, sawdust in the air"
+            width="1400"
+            height="935"
+            className="h-[200px] w-full object-cover object-center sm:h-[240px] lg:h-[300px]"
+          />
+          <figcaption className="glass-caption">
+            <span className="text-[13px] font-bold text-ink">First day on the job</span>
+            <span className="text-[11px] font-medium text-ink-muted">Hired through HireLocal / QuickHire</span>
+          </figcaption>
+        </figure>
       </main>
 
       {authOpen && (
@@ -396,14 +462,18 @@ export default function Home() {
                   </div>
                   <div>
                     <label className="mb-2 block text-sm font-medium text-ink-soft">
-                      What work are you looking for? <span className="font-normal text-ink-faint">optional</span>
+                      Skills <span className="font-normal text-ink-faint">optional</span>
                     </label>
                     <input
                       className="field rounded-xl"
-                      value={form.headline}
-                      onChange={e => setForm({ ...form, headline: e.target.value })}
-                      placeholder="e.g. Kitchen help, 2 years experience"
+                      value={form.skills}
+                      onChange={e => setForm({ ...form, skills: e.target.value })}
+                      placeholder="e.g. Carpenter, Plumbing"
+                      autoComplete="off"
                     />
+                    <p className="mt-1 text-[11px] text-ink-faint">
+                      Comma separated. You can add more later on your profile.
+                    </p>
                   </div>
                 </>
               )}
@@ -475,171 +545,15 @@ export default function Home() {
         </div>
       )}
 
-      {/* ------------------------------------------------------- available work */}
-      <section id="available-work" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-12">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Available work</h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              Open roles from local businesses. No account needed to look.
-            </p>
-          </div>
-          {openJobs && openJobs.length > 0 && (
-            <span className="neu-inset rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-soft">
-              {openJobs.length} open role{openJobs.length === 1 ? '' : 's'}
-            </span>
-          )}
-        </div>
-
-        {openJobs === null ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2].map(i => (
-              <div key={i} className="neu-sm h-48 animate-pulse rounded-2xl" />
-            ))}
-          </div>
-        ) : openJobs.length === 0 ? (
-          <div className="neu-inset rounded-2xl p-8 text-center">
-            <div className="text-sm font-semibold text-ink">No open roles right now</div>
-            <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
-              New jobs appear here the moment a business posts one.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(showAllJobs ? openJobs : openJobs.slice(0, 3)).map(job => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-        )}
-
-        {openJobs && openJobs.length > 3 && (
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAllJobs(v => !v)}
-              aria-expanded={showAllJobs}
-              className="neu-btn rounded-full px-5"
-            >
-              {showAllJobs ? 'Show fewer roles' : `Show all ${openJobs.length} roles`}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* ------------------------------------------------------------ street banner */}
-      <div className="mx-auto max-w-6xl px-6 pb-6">
-        <figure className="glass-photo rise">
-          {/* real photo: shop buildings lining a busy street in Accra Central */}
-          <img
-            src="/neighbourhood-wide.jpg"
-            alt="Shop buildings with painted signs lining a busy market street in Accra Central, crowded with traders and traffic"
-            width="1600"
-            height="430"
-            loading="lazy"
-            decoding="async"
-            className="h-[190px] w-full object-cover object-center sm:h-[250px] lg:h-[300px]"
-          />
-          <figcaption className="glass-caption">
-            <span className="text-[13px] font-bold text-ink">Shops on the street</span>
-            <span className="text-[11px] font-medium text-ink-muted">Accra Central</span>
-          </figcaption>
-        </figure>
-        <p className="mt-2 px-1 text-[11px] font-medium text-ink-muted">
-          Photo:{' '}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Accra_Central,_Accra,_Ghana.jpg"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline-offset-2 transition-colors duration-200 hover:text-brand hover:underline"
-          >
-            Muntaka Chasant
-          </a>{' '}
-          · CC BY-SA 4.0 · Wikimedia Commons
-        </p>
-      </div>
-
-      {/* ------------------------------------------------------- recently hired */}
-      <section id="recently-hired" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-20">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Recently hired</h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              Real people who found work through HireLocal — and the businesses that hired them.
-            </p>
-          </div>
-          {hired && hired.length > 0 && (
-            <span className="neu-inset rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-soft">
-              {hired.length} hired
-            </span>
-          )}
-        </div>
-
-        {hired === null ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2].map(i => (
-              <div key={i} className="neu-sm h-44 animate-pulse rounded-2xl" />
-            ))}
-          </div>
-        ) : hired.length === 0 ? (
-          <div className="neu-inset rounded-2xl p-8 text-center">
-            <div className="text-sm font-semibold text-ink">No hires yet</div>
-            <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
-              When a business marks an applicant as hired, they show up here.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(showAllHired ? hired : hired.slice(0, 3)).map(person => (
-              <PersonCard key={person.id} person={person} />
-            ))}
-          </div>
-        )}
-
-        {hired && hired.length > 3 && (
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAllHired(v => !v)}
-              aria-expanded={showAllHired}
-              className="neu-btn rounded-full px-5"
-            >
-              {showAllHired ? 'Show fewer hires' : `Show all ${hired.length} hires`}
-            </button>
-          </div>
-        )}
-      </section>
-
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-6 text-xs font-medium text-ink-muted sm:flex-row">
-          <span>HireLocal — local work, real people.</span>
-          <span>Post · Apply · Shortlist · Hire</span>
+          <span>HireLocal QuickHire — staff today, real people.</span>
+          <span className="flex items-center gap-3">
+            <span>Post · Apply · Shortlist · Hire</span>
+          </span>
         </div>
       </footer>
     </div>
   )
 }
 
-function FeatureIcon({ name }) {
-  if (name === 'link') {
-    return (
-      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 10-7.07-7.07L11.5 4.4" strokeLinecap="round" />
-        <path d="M14 11a5 5 0 00-7.07 0L4.1 13.83a5 5 0 107.07 7.07l1.32-1.32" strokeLinecap="round" />
-      </svg>
-    )
-  }
-  if (name === 'stack') {
-    return (
-      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="3" y="4" width="5" height="16" rx="1.6" />
-        <rect x="10" y="4" width="5" height="11" rx="1.6" />
-        <rect x="17" y="4" width="4" height="7" rx="1.6" />
-      </svg>
-    )
-  }
-  return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <path d="M13 3.2L5.5 13.4h5.1L10.8 21l7.7-10.3h-5.2l-.3-7.5z" strokeLinejoin="round" />
-    </svg>
-  )
-}
