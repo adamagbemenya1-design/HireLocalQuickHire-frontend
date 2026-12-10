@@ -243,9 +243,11 @@ export default function FindWork() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Brand size="md" />
           <div className="flex items-center gap-2">
-            <span className="neu-inset hidden rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-soft sm:inline-flex">
-              Job seeker
-            </span>
+            {user && (
+              <span className="neu-inset hidden rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-soft sm:inline-flex">
+                Job seeker
+              </span>
+            )}
             {user ? (
               <>
                 <Link to="/profile" className="neu-btn neu-btn-xs rounded-xl">

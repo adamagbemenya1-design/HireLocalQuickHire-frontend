@@ -842,9 +842,11 @@ export default function Home() {
                 <Link to="/workers" className="hover:text-accent">
                   Browse workers
                 </Link>
-                <Link to="/profile" className="hover:text-accent">
-                  My profile
-                </Link>
+                {me && (
+                  <Link to="/profile" className="hover:text-accent">
+                    My profile
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -884,7 +886,7 @@ export default function Home() {
             <Link to="/support" className="hover:text-accent">Help and support</Link>
             <button type="button" onClick={goFindWork} className="hover:text-accent">Find work</button>
             <Link to="/workers" className="hover:text-accent">Browse workers</Link>
-            <Link to="/profile" className="hover:text-accent">My profile</Link>
+{me && <Link to="/profile" className="hover:text-accent">My profile</Link>}
             <button type="button" onClick={goHire} className="hover:text-accent">Post a job</button>
             <Link to="/quick-hire" className="hover:text-accent">QuickHire</Link>
             <Link to="/support" className="hover:text-accent">Safety</Link>
