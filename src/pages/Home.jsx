@@ -210,6 +210,7 @@ export default function Home() {
                 onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" strokeLinejoin="round" /><path d="M8 18v-5h4v5" strokeLinejoin="round" /></svg>
                 Home
               </Link>
               {!hideWork && (
@@ -218,6 +219,7 @@ export default function Home() {
                   onClick={goFindWork}
                   className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
                 >
+                  <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" strokeLinecap="round" /></svg>
                   Find work
                 </button>
               )}
@@ -226,6 +228,7 @@ export default function Home() {
                 onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M13 7a3 3 0 11-6 0 3 3 0 016 0zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
                 Find workers
               </Link>
               <button
@@ -233,6 +236,7 @@ export default function Home() {
                 onClick={goHire}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 4v12M4 10h12" strokeLinecap="round" /></svg>
                 Post a job
               </button>
               <a
@@ -240,6 +244,7 @@ export default function Home() {
                 onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="10" cy="10" r="7" /><path d="M10 9v5M10 6.5h.01" strokeLinecap="round" /></svg>
                 About
               </a>
 
@@ -276,6 +281,7 @@ export default function Home() {
                     }}
                     className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
                   >
+                    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
                     {accountLabel}
                   </button>
                   <button
@@ -283,6 +289,7 @@ export default function Home() {
                     onClick={logout}
                     className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface hover:text-danger"
                   >
+                    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     Log out
                   </button>
                 </>
