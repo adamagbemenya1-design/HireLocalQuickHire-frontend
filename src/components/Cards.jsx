@@ -40,9 +40,9 @@ export function JobCard({ job, action }) {
   const quick = isQuickHire(job)
 
   return (
-    <article className="glass-plate flex h-full flex-col rounded-2xl p-5">
+    <article className="glass-plate flex h-full flex-col rounded-xl p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="neu-inset inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-ink-soft">
+        <span className="neu-inset inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-semibold text-ink-soft">
           {initials(job.business_name)}
         </span>
         {quick ? (
@@ -107,7 +107,7 @@ export function WorkerCard({ worker }) {
   const noDetails = meta.length === 0 && (worker.skills || []).length === 0
 
   return (
-    <article className="glass-plate flex h-full flex-col items-center rounded-2xl px-5 py-6 text-center">
+    <article className="glass-plate flex h-full flex-col items-center rounded-xl px-5 py-6 text-center">
       {worker.avatar_url ? (
         <img
           src={worker.avatar_url}
@@ -118,7 +118,7 @@ export function WorkerCard({ worker }) {
       ) : (
         <span
           aria-hidden="true"
-          className="neu-inset flex h-[72px] w-[72px] items-center justify-center rounded-full text-[20px] font-bold text-ink-soft"
+          className="neu-inset flex h-[72px] w-[72px] items-center justify-center rounded-full text-[20px] font-semibold text-ink-soft"
         >
           {initials(worker.name)}
         </span>
@@ -167,7 +167,7 @@ export function PersonCard({ person, showBusiness = true }) {
     : ''
 
   return (
-    <article className="glass-plate flex h-full flex-col items-center rounded-2xl px-5 py-6 text-center">
+    <article className="glass-plate flex h-full flex-col items-center rounded-xl px-5 py-6 text-center">
       {/* applicants do not upload a photo, so fall back to their initials */}
       {person.photo_url ? (
         <img
@@ -179,7 +179,7 @@ export function PersonCard({ person, showBusiness = true }) {
       ) : (
         <span
           aria-hidden="true"
-          className="neu-inset flex h-[72px] w-[72px] items-center justify-center rounded-full text-[20px] font-bold text-ink-soft"
+          className="neu-inset flex h-[72px] w-[72px] items-center justify-center rounded-full text-[20px] font-semibold text-ink-soft"
         >
           {initials(person.name)}
         </span>

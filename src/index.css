@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ tokens
+   One quiet system: charcoal type, warm white surfaces, lime only where it
+   earns attention, and hairlines instead of heavy shadows. Every page reads
+   from these tokens. */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Outfit", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* palette exposed as utilities: text-ink, bg-surface, text-brand ... */
-  --color-surface: var(--neu-base);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-muted: var(--ink-muted);
@@ -15,6 +18,7 @@
   --color-line: var(--line);
   --color-hairline: var(--hairline);
   --color-danger: var(--danger);
+  --color-success: var(--success);
   --color-info: var(--info);
   --color-warn: var(--warn);
   --color-violet: var(--violet);
@@ -25,73 +29,55 @@
   --color-tone-neutral: var(--tone-neutral);
 }
 
-/* ------------------------------------------------------------------ tokens
-   No flat white or flat black anywhere: the page is a soft colour wash and
-   every surface on top of it is clear frosted glass. */
 :root {
   color-scheme: light;
 
-  --neu-base: #f3ebe1;
+  --bg: #ffffff;
+  --surface: #f7f8f5;
+  --surface-strong: #f1f2ee;
 
-  --ink: #171a20;
-  --ink-soft: #343a45;
-  --ink-muted: #565e6a;
-  --ink-faint: #737b87;
+  --ink: #171917;
+  --ink-soft: #333733;
+  --ink-muted: #737873;
+  --ink-faint: #9a9e98;
 
-  --brand: #a8471b;
-  --accent: #c9601f;
-  --line: #e3ddd3;
-  --hairline: rgba(25, 28, 34, 0.09);
+  /* dark olive for readable links and focus; lime for fills and indicators */
+  --brand: #3f6212;
+  --brand-dark: #365314;
+  --accent: #a3e635;
+  --accent-dark: #8fd12b;
+  --line: #e7e9e4;
+  --hairline: #eff0ec;
 
   --danger: #b42318;
-  --info: #155f85;
-  --warn: #8a5a00;
-  --violet: #5b3fa8;
+  --success: #15803d;
+  --info: #4d7c0f;
+  --warn: #a16207;
+  --violet: #52525b;
 
-  --tone-info: #e9f1f8;
-  --tone-violet: #efeaf9;
-  --tone-brand: #fbe9dd;
-  --tone-warn: #fbf1db;
-  --tone-neutral: #efece6;
+  --tone-info: #f1f2ee;
+  --tone-violet: #f1f2ee;
+  --tone-brand: #f7fee7;
+  --tone-warn: #fefce8;
+  --tone-neutral: #f1f2ee;
 
-  /* glassmorphism — low-fill frosted panes with a bright white rim */
-  --glass: rgba(255, 255, 255, 0.34);
-  --glass-strong: rgba(255, 255, 255, 0.66);
-  --glass-bar: rgba(255, 255, 255, 0.4);
-  --glass-inset: rgba(255, 255, 255, 0.4);
-  --glass-border: rgba(255, 255, 255, 0.68);
-  --glass-ring: 0 0 0 1px rgba(25, 28, 34, 0.06);
-  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -18px 34px -28px rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 30px 60px -36px rgba(70, 50, 28, 0.45);
-  --glass-shadow-sm: 0 16px 34px -24px rgba(70, 50, 28, 0.36);
-  --glass-inset-shadow: inset 0 1px 3px rgba(70, 50, 28, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.04);
+  --shadow-md: 0 10px 30px rgba(17, 19, 21, 0.07);
+  --focus-ring: rgba(132, 204, 22, 0.22);
 
-  /* neutral light fields behind the glass so the blur has depth to pick up */
-  --wash-1: rgba(255, 255, 255, 0.46);
-  --wash-2: rgba(158, 152, 144, 0.34);
-  --wash-3: rgba(255, 255, 255, 0.4);
-
-  --focus-ring: rgba(168, 71, 27, 0.24);
-  --cta-glow: rgba(200, 96, 31, 0.32);
-
-  --photo-ring: rgba(255, 255, 255, 0.7);
-  --photo-shadow: rgba(58, 46, 32, 0.28);
-  --photo-edge: rgba(25, 28, 34, 0.08);
-  --scroll-thumb: #cfc4b4;
-  --scroll-thumb-hover: #bcae9a;
+  --scroll-thumb: #d6d9d2;
+  --scroll-thumb-hover: #b9bdb4;
 }
 
 html {
   scroll-behavior: smooth;
   min-height: 100%;
-  /* flat fallback only: the gradient lives on one fixed layer (body::before) so
-     the browser composites it once instead of repainting it on every scroll */
-  background-color: var(--neu-base);
+  background-color: var(--bg);
 }
 
 body {
   margin: 0;
-  background-color: transparent;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -99,7 +85,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* headings carry the display face */
 h1,
 h2,
 h3,
@@ -108,50 +93,21 @@ h3,
   letter-spacing: -0.025em;
 }
 
-/* the whole backdrop on a single fixed layer: neutral gradient, soft light and
-   shade, and a hairline grid. The grid stays crisp on the page but diffuses
-   under a pane's backdrop-filter, which is what makes the frost visible.
-   No hue anywhere, and no extra blend-mode layer to re-composite each frame. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -15%;
-  z-index: -3;
-  pointer-events: none;
-  background-color: #e3ded7;
-  background-image: linear-gradient(to right, rgba(116, 108, 98, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(116, 108, 98, 0.085) 1px, transparent 1px),
-    /* soft light and shade, no hue: the frosted panes have something to diffuse */
-    radial-gradient(44rem 38rem at 8% -4%, var(--wash-1), transparent 64%),
-    radial-gradient(40rem 36rem at 96% 6%, var(--wash-2), transparent 68%),
-    radial-gradient(52rem 44rem at 52% 104%, var(--wash-3), transparent 72%),
-    radial-gradient(30rem 26rem at 86% 66%, rgba(150, 143, 134, 0.32), transparent 70%),
-    radial-gradient(56rem 40rem at 40% 52%, rgba(255, 255, 255, 0.3), transparent 70%),
-    /* larger, slightly harder-edged forms: something for the blur to soften */
-    radial-gradient(closest-side at 22% 34%, rgba(255, 255, 255, 0.62), transparent 78%),
-    radial-gradient(closest-side at 74% 58%, rgba(132, 124, 114, 0.26), transparent 76%),
-    radial-gradient(closest-side at 46% 88%, rgba(255, 255, 255, 0.5), transparent 74%),
-    linear-gradient(168deg, #f3f0eb 0%, #e0dbd4 44%, #c6c0b6 100%);
-  background-size: 48px 48px, 48px 48px, auto, auto, auto, auto, auto, auto, auto, auto, auto;
-  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
-    no-repeat, no-repeat, no-repeat;
-}
-
 ::selection {
-  background: rgba(201, 96, 31, 0.24);
+  background: rgba(163, 230, 53, 0.38);
 }
 
 /* ---------------------------------------------------------------- scrollbar */
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--scroll-thumb);
-  border: 4px solid transparent;
+  border: 3px solid transparent;
   background-clip: padding-box;
   border-radius: 999px;
 }
@@ -159,100 +115,73 @@ body::before {
   background: var(--scroll-thumb-hover);
 }
 
-/* ------------------------------------------------------- raised / inset surfaces
-   Radius is intentionally left to Tailwind (rounded-*) so these compose freely. */
-/* Only full panes sample the page behind them. Chips, buttons and fields sit on
-   a pane that is already blurred, so a second backdrop-filter there costs a
-   compositing layer and changes nothing — they get fill, rim and sheen only. */
-.neu {
-  background-color: var(--glass);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-}
-
-/* repeated cards: same frosted fill, rim, sheen and shadow, but no backdrop
-   sampling. A dozen of these on one screen was what made scrolling stutter on
-   machines without GPU raster, and over a smooth backdrop the blur is invisible
-   anyway — only the rim and the sheen were doing the work. */
-.glass-plate {
-  border: 1px solid var(--glass-border);
-  background-color: rgba(255, 255, 255, 0.42);
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.26));
-  box-shadow: var(--glass-shadow-sm), var(--glass-inner), var(--glass-ring);
-}
-
-.neu-sm {
-  background-color: rgba(255, 255, 255, 0.52);
-  border: 1px solid var(--glass-border);
-}
-
-.neu-inset,
-.neu-inset-deep {
-  border: 1px solid var(--glass-border);
-}
-
-/* the diagonal sheen that makes a pane read as glass rather than a white box */
+/* ------------------------------------------------------------- surfaces
+   Flat white panels with a hairline border. The radius is deliberately
+   small (10–12px) so cards read as product UI, not decorative blocks. */
 .neu,
-.neu-sm {
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.26));
+.glass-plate {
+  background-color: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
-.neu {
-  box-shadow: var(--glass-shadow), var(--glass-inner), var(--glass-ring);
+:where(.neu-sm) {
+  background-color: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
 }
 
-.neu-sm {
-  box-shadow: var(--glass-shadow-sm), var(--glass-inner), var(--glass-ring);
+:where(.neu-inset, .neu-inset-deep) {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: none;
 }
 
-.neu-inset,
-.neu-inset-deep {
-  background-color: var(--glass-inset);
-  box-shadow: var(--glass-inset-shadow);
+.neu-chip {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
 }
 
-/* sticky header / sidebar seams */
+.neu-photo {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
 .neu-drop {
-  box-shadow: 0 16px 30px -28px rgba(58, 46, 32, 0.45);
+  box-shadow: var(--shadow-md);
 }
 
-/* the seam only exists where the dashboard sidebar is shown */
 @media (min-width: 1024px) {
   .neu-rail {
-    box-shadow: inset -10px 0 18px -14px rgba(58, 46, 32, 0.22), inset 1px 0 0 var(--hairline);
+    box-shadow: inset 1px 0 0 var(--line);
   }
 }
 
-/* small inset counter chip */
-.neu-chip {
-  box-shadow: inset 0 1px 2px rgba(58, 46, 32, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
-}
-
-/* portrait that sits on a raised card */
-.neu-photo {
-  border: 3px solid var(--photo-ring);
-  box-shadow: 0 10px 20px -10px var(--photo-shadow), 0 0 0 1px var(--photo-edge);
-}
-
-/* ------------------------------------------------------------------ glass bar */
+/* ------------------------------------------------------------------ header */
 .glass-bar {
-  background-color: var(--glass-bar);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.02));
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 12px 28px -26px rgba(70, 50, 28, 0.5);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  backdrop-filter: blur(20px) saturate(165%);
+  background-color: var(--tone-brand);
+  border-bottom: 1px solid #e3efc8;
+  box-shadow: none;
 }
 
-/* ------------------------------------------------------------------ glass photo */
+/* Small muted text needs a darker tone on the lime bar to stay readable. */
+.glass-bar .text-ink-muted {
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ photo */
 .glass-photo {
   position: relative;
   overflow: hidden;
-  border-radius: 2rem;
-  border: 1px solid var(--glass-border);
-  background-color: var(--glass);
-  box-shadow: var(--glass-shadow), var(--glass-ring);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 .glass-photo img {
   display: block;
@@ -260,41 +189,40 @@ body::before {
 
 .glass-caption {
   position: absolute;
-  left: 0.85rem;
-  right: 0.85rem;
-  bottom: 0.85rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
-  border-radius: 0.9rem;
-  border: 1px solid var(--glass-border);
-  background-color: var(--glass-strong);
-  box-shadow: var(--glass-shadow-sm), var(--glass-inner);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background-color: #ffffff;
+  box-shadow: var(--shadow-md);
 }
 
 /* -------------------------------------------------------------------- fields */
-.field {
+:where(.field) {
   width: 100%;
-  border: 1px solid var(--glass-border);
-  background-color: var(--glass-inset);
+  border: 1px solid var(--line);
+  background-color: #ffffff;
+  border-radius: 10px;
   padding: 0.65rem 0.9rem;
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink);
   outline: none;
-  box-shadow: var(--glass-inset-shadow);
-  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .field::placeholder {
   color: var(--ink-faint);
 }
 .field:focus {
-  border-color: var(--brand);
-  box-shadow: var(--glass-inset-shadow), 0 0 0 3px var(--focus-ring);
+  border-color: #84cc16;
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* ------------------------------------------------------------------- buttons */
@@ -303,28 +231,33 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid var(--glass-border);
-  background-color: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: #ffffff;
   color: var(--ink-soft);
   font-size: 0.875rem;
   font-weight: 600;
   padding: 0.6rem 1rem;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: var(--glass-shadow-sm), var(--glass-inner), var(--glass-ring);
-  transition: color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 .neu-btn:hover {
-  color: var(--brand);
+  background-color: var(--surface);
+  border-color: var(--scroll-thumb);
+  color: var(--ink);
 }
 .neu-btn:active {
-  box-shadow: var(--glass-inset-shadow);
+  background-color: var(--surface-strong);
 }
 .neu-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .neu-btn:disabled:hover {
+  background-color: #ffffff;
+  border-color: var(--line);
   color: var(--ink-soft);
 }
 
@@ -333,7 +266,6 @@ body::before {
   padding: 0.45rem 0.8rem;
 }
 
-/* lets a trailing chevron sit at the far edge */
 .neu-btn-between {
   justify-content: space-between;
 }
@@ -344,37 +276,34 @@ body::before {
   font-weight: 600;
 }
 
-/* accent call-to-action — bright orange, near-black label */
 .neu-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
   cursor: pointer;
-  color: #1c0f05;
+  color: var(--ink);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.62rem 1.05rem;
   white-space: nowrap;
-  /* bright enough for near-black text (about 6:1) */
-  background-image: linear-gradient(140deg, #ffae72, #f2812f);
-  box-shadow: 0 14px 30px -16px var(--cta-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  background-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.06);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .neu-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+  background-color: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 .neu-primary:active {
-  transform: none;
-  box-shadow: inset 3px 3px 9px rgba(120, 55, 10, 0.28), inset -2px -2px 6px rgba(255, 255, 255, 0.35);
+  background-color: #7cc020;
+  border-color: #7cc020;
 }
 .neu-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-  filter: none;
-  transform: none;
 }
 
 .neu-primary-lg {
@@ -383,114 +312,53 @@ body::before {
 }
 
 /* ---------------------------------------------------------------------- brand */
-/* HireLocal + QuickHire, sized to sit on one baseline in any header */
 .brand-lockup {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.28em;
+  align-items: center;
   text-decoration: none;
-  /* never let a tight header squeeze the words together */
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
-/* The product name, set exactly like the brand name and differing only in
-   colour. #b04f18 keeps a readable 4.6:1 against the cream header. */
-.brand-quick {
-  color: #b04f18;
-}
-
-/* the one gradient in the type: reserved for the last line of a hero */
+/* solid brand colour, never a gradient */
 .text-warm {
-  background-image: linear-gradient(118deg, #a8471b 8%, #e2842f 58%, #b8501a 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand);
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
-/* a soft warm halo behind a hero or a featured panel */
-.halo {
-  position: relative;
-  isolation: isolate;
-}
 .halo::before {
-  content: "";
-  position: absolute;
-  inset: -18% -8% auto -12%;
-  height: 62%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 174, 114, 0.55), transparent 78%);
-  filter: blur(28px);
+  display: none;
 }
 
-/* ------------------------------------------------------------------- quick hire
-   The one badge that carries the product promise: a shift that can start
-   today or this week, not a month-long recruitment. */
+/* ------------------------------------------------------------------- quick hire */
 .quick-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  border: 1px solid rgba(201, 96, 31, 0.32);
-  background-color: rgba(255, 236, 221, 0.9);
-  color: var(--brand);
+  border: 1px solid #d9f99d;
+  background-color: #f7fee7;
+  color: #3f6212;
   font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 .quick-badge::before {
   content: "";
   width: 0.32rem;
   height: 0.32rem;
   border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px rgba(201, 96, 31, 0.16);
-}
-
-/* ---------------------------------------------------------------- small lifts
-   Cards and photo panes answer the pointer with a 2px rise and a deeper
-   shadow. Nothing moves on touch or for anyone who asked for less motion. */
-.glass-plate,
-.glass-photo {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease,
-    border-color 0.24s ease;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .glass-plate:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 26px 46px -30px rgba(70, 50, 28, 0.46), var(--glass-inner), var(--glass-ring);
-  }
-  .glass-photo:hover {
-    transform: translateY(-2px);
-  }
-}
-
-/* keyboard users get the same "where am I" cue the pointer gets */
-.neu-btn:focus-visible,
-.neu-primary:focus-visible,
-.neu-chip:focus-visible,
-.brand-lockup:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* a hairline that fades at both ends, used to separate hero bands */
-.rule-fade {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(90deg, transparent, var(--hairline) 18%, var(--hairline) 82%, transparent);
+  background: var(--brand);
 }
 
 /* -------------------------------------------------------------------- motion */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -499,13 +367,13 @@ body::before {
 }
 
 .rise {
-  animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: rise 0.2s ease-out both;
 }
 .rise-1 {
-  animation-delay: 0.07s;
+  animation-delay: 0.04s;
 }
 .rise-2 {
-  animation-delay: 0.14s;
+  animation-delay: 0.08s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -517,7 +385,19 @@ body::before {
   .rise-2 {
     animation: none;
   }
-  .neu-primary:hover {
-    transform: none;
-  }
+}
+
+/* keyboard users get the same cue the pointer gets */
+.neu-btn:focus-visible,
+.neu-primary:focus-visible,
+.neu-chip:focus-visible,
+.brand-lockup:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.rule-fade {
+  height: 1px;
+  border: 0;
+  background: var(--line);
 }

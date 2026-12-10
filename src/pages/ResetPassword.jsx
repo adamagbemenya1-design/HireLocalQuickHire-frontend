@@ -85,8 +85,8 @@ export default function ResetPassword() {
       </header>
 
       <main className="mx-auto max-w-md px-5 py-12 sm:px-8">
-        <div className="neu rounded-[2rem] p-6 sm:p-7">
-          <h1 className="text-xl font-bold tracking-tight text-ink">
+        <div className="neu rounded-xl p-6 sm:p-7">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             {missingToken ? 'Reset your password' : 'Choose a new password'}
           </h1>
           <p className="mt-1 text-sm text-ink-muted">

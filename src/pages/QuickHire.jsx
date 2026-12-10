@@ -97,21 +97,30 @@ export default function QuickHire() {
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-        <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Quick hire</h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand">QuickHire</p>
+        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.04em] text-ink">Fill a shift today.</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
           Post a one-off, casual or part-time role without an account. Long-term roles need an employer account.
         </p>
 
         {/* Post a job card: collapsed shows a button, expanded shows the form */}
-        <section className="neu mt-6 rounded-2xl p-5 sm:p-6">
+        <section className="neu mt-6 rounded-xl p-5 sm:p-6">
           {!expanded ? (
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              className="neu-primary neu-primary-lg w-full rounded-xl"
-            >
-              Post a job
-            </button>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-[15px] font-semibold text-ink">Post a one-off job</div>
+                <p className="mt-1 text-[13px] leading-6 text-ink-muted">
+                  Name, number, the job, and the day. It takes about a minute.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpanded(true)}
+                className="neu-primary shrink-0"
+              >
+                Start a quick post
+              </button>
+            </div>
           ) : (
             <form onSubmit={submit} className="space-y-3">
               <div className="mb-1 flex items-center justify-between">
@@ -224,16 +233,16 @@ export default function QuickHire() {
 
         {/* Handy workers */}
         <section className="mt-8">
-          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Handy workers</h2>
-          <p className="mt-1 text-sm text-ink-muted">People near you who can get the job done.</p>
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">People available now</h2>
+          <p className="mt-1 text-sm text-ink-muted">Local workers who can get the job done.</p>
           {workers === null ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map(i => (
-                <div key={i} className="neu-sm h-56 animate-pulse rounded-2xl" />
+                <div key={i} className="neu-sm h-56 animate-pulse rounded-xl" />
               ))}
             </div>
           ) : workers.length === 0 ? (
-            <div className="neu-inset mt-4 rounded-2xl p-8 text-center">
+            <div className="neu-inset mt-4 rounded-xl p-8 text-center">
               <div className="text-sm font-semibold text-ink">No worker profiles yet</div>
             </div>
           ) : (

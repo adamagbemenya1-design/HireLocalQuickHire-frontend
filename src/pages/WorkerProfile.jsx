@@ -49,10 +49,10 @@ export default function WorkerProfile() {
 
       <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
         {loading ? (
-          <div className="neu-sm h-64 animate-pulse rounded-[1.5rem]" />
+          <div className="neu-sm h-64 animate-pulse rounded-xl" />
         ) : error || !worker ? (
-          <div className="neu rounded-[1.5rem] p-8 text-center">
-            <h1 className="text-lg font-bold text-ink">This profile isn’t available</h1>
+          <div className="neu rounded-xl p-8 text-center">
+            <h1 className="text-lg font-semibold text-ink">This profile isn’t available</h1>
             <p className="mt-2 text-sm text-ink-muted">{error || 'That worker may have removed their profile.'}</p>
             <Link to="/workers" className="neu-btn mt-6 rounded-xl">
               Browse available workers
@@ -60,7 +60,7 @@ export default function WorkerProfile() {
           </div>
         ) : (
           <>
-            <section className="neu rise rounded-[1.5rem] p-6 sm:p-7">
+            <section className="neu rise rounded-xl p-6 sm:p-7">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                 {worker.avatar_url ? (
                   <img
@@ -71,7 +71,7 @@ export default function WorkerProfile() {
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="neu-inset flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-ink-soft"
+                    className="neu-inset flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-semibold text-ink-soft"
                   >
                     {worker.name
                       .split(/\s+/)
@@ -82,7 +82,7 @@ export default function WorkerProfile() {
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-[24px] font-extrabold tracking-[-0.02em] text-ink">{worker.name}</h1>
+                  <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">{worker.name}</h1>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <Stars value={worker.rating_avg} />
                     <span className="text-[12px] font-medium text-ink-muted">
@@ -147,7 +147,7 @@ export default function WorkerProfile() {
                 )}
             </section>
 
-            <section className="mt-5 neu-inset rounded-[1.5rem] p-6">
+            <section className="mt-5 neu-inset rounded-xl p-6">
               <h2 className="text-[15px] font-semibold text-ink">How to hire {worker.name.split(' ')[0]}</h2>
               <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
                 Contact goes through the board: post the role, and the people who want it apply. Phone numbers stay
@@ -172,13 +172,13 @@ export default function WorkerProfile() {
               </div>
 
               {reviews.length === 0 ? (
-                <div className="neu-inset rounded-2xl p-6 text-center text-[13px] text-ink-muted">
+                <div className="neu-inset rounded-xl p-6 text-center text-[13px] text-ink-muted">
                   No reviews yet — they appear after a completed job.
                 </div>
               ) : (
                 <ul className="space-y-2.5">
                   {reviews.map(review => (
-                    <li key={review.id} className="neu-sm rounded-2xl p-4">
+                    <li key={review.id} className="neu-sm rounded-xl p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Stars value={review.rating} />

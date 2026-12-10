@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { isSeeker } from '../lib/roles'
-import { clearToken } from '../lib/session.js'
+import { clearToken, getToken } from '../lib/session.js'
 
 /* The account's own page. A job seeker edits the profile employers read
    when they browse available workers; an employer can update its number
@@ -28,6 +28,10 @@ export default function Profile() {
   const [claiming, setClaiming] = useState(false)
 
   useEffect(() => {
+    if (!getToken()) {
+      nav('/')
+      return
+    }
     let cancelled = false
     api('/auth/me')
       .then(res => {
@@ -140,7 +144,7 @@ export default function Profile() {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12">
         <div className="neu-sm h-8 w-40 animate-pulse rounded-xl" />
-        <div className="neu-sm mt-6 h-96 animate-pulse rounded-2xl" />
+        <div className="neu-sm mt-6 h-96 animate-pulse rounded-xl" />
       </div>
     )
   }
@@ -165,14 +169,14 @@ export default function Profile() {
       </header>
 
       <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-        <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Your profile</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Your profile</h1>
         <p className="mt-1 text-sm text-ink-muted">
           {seeker
             ? 'This is what a business sees when they search for a worker. Your phone number is never shown publicly.'
             : 'How your business appears to job seekers.'}
         </p>
 
-        <section className="neu mt-6 rounded-2xl p-5 sm:p-6">
+        <section className="neu mt-6 rounded-xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-4">
             {user?.avatar_url ? (
               <img
@@ -183,7 +187,7 @@ export default function Profile() {
             ) : (
               <span
                 aria-hidden="true"
-                className="neu-inset flex h-16 w-16 items-center justify-center rounded-full text-lg font-bold text-ink-soft"
+                className="neu-inset flex h-16 w-16 items-center justify-center rounded-full text-lg font-semibold text-ink-soft"
               >
                 {(user?.name || '?')
                   .split(/\s+/)
@@ -216,7 +220,7 @@ export default function Profile() {
           </div>
         </section>
 
-        <form onSubmit={save} className="neu mt-4 space-y-4 rounded-2xl p-5 sm:p-6">
+        <form onSubmit={save} className="neu mt-4 space-y-4 rounded-xl p-5 sm:p-6">
           <div>
             <label htmlFor="profile-name" className="mb-2 block text-sm font-medium text-ink-soft">
               {seeker ? 'Full name' : 'Business name'}
@@ -327,7 +331,7 @@ export default function Profile() {
         </form>
 
         {user?.is_guest && (
-          <section className="neu mt-4 rounded-2xl p-5 sm:p-6">
+          <section className="neu mt-4 rounded-xl p-5 sm:p-6">
             <h2 className="text-[15px] font-semibold text-ink">Keep this account</h2>
             <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
               Set an email and a password so you can log in from any device.

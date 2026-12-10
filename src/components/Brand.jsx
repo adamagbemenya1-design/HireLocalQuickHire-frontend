@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 
-/* The lockup, in one place so every header carries the same brand:
-   "HireLocal" in ink, "QuickHire" in orange, set in the same display face at
-   the same size. The size lives on the wrapper so both words scale together.
+/* The wordmark, in one place so every header carries the same brand:
+   "HireLocal QuickHire" in one font, with only a space between the words.
+   No icon, no dot, no divider.
 
    Rendered as a link by default; pass `to={null}` where the surrounding
    header already handles navigation. */
 
 const SIZES = {
   sm: 'text-[15px]',
-  md: 'text-[17px]',
+  md: 'text-[14px] min-[360px]:text-[17px]',
   lg: 'text-[19px]'
 }
 
@@ -17,12 +17,10 @@ export default function Brand({ size = 'md', to = '/', className = '' }) {
   const classes = `brand-lockup ${SIZES[size] || SIZES.md} ${className}`.trim()
 
   const content = (
-    <>
-      <span className="font-display font-semibold leading-none tracking-tight text-ink">HireLocal</span>
-      {/* the product name: same face, same weight, same size — only the colour
-          says which half of the brand it is */}
-      <span className="brand-quick font-display font-semibold leading-none tracking-tight">QuickHire</span>
-    </>
+    <span className="font-display font-semibold leading-none tracking-[-0.035em] text-ink">
+      HireLocal{' '}
+      <span className="rounded-[5px] bg-accent px-1.5 py-0.5 text-brand">QuickHire</span>
+    </span>
   )
 
   if (!to) return <span className={classes}>{content}</span>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { isSeeker } from '../lib/roles'
-import { clearToken } from '../lib/session.js'
+import { clearToken, getToken } from '../lib/session.js'
 import { STATUS_LABELS, STATUS_TEXT, DOT, EMPLOYER_SETTABLE } from '../lib/stages.js'
 import Brand from '../components/Brand.jsx'
 
@@ -109,6 +109,10 @@ export default function Dashboard() {
   const selected = jobs.find(j => j.id === selectedId) || null
 
   async function load(selectId) {
+    if (!getToken()) {
+      nav('/')
+      return
+    }
     try {
       const me = await api('/auth/me')
       if (isSeeker(me.user)) {
@@ -326,12 +330,12 @@ export default function Dashboard() {
           <div className="neu-sm h-8 w-44 animate-pulse rounded-xl" />
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[0, 1, 2, 3].map(i => (
-              <div key={i} className="neu-sm h-24 animate-pulse rounded-2xl" />
+              <div key={i} className="neu-sm h-24 animate-pulse rounded-xl" />
             ))}
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
-            <div className="neu-sm h-64 animate-pulse rounded-2xl" />
-            <div className="neu-sm h-96 animate-pulse rounded-2xl" />
+            <div className="neu-sm h-64 animate-pulse rounded-xl" />
+            <div className="neu-sm h-96 animate-pulse rounded-xl" />
           </div>
         </div>
       </div>
@@ -357,10 +361,10 @@ export default function Dashboard() {
             <div className="ml-auto text-[11px] font-medium text-ink-muted">Employer</div>
           </div>
 
-          <div className="neu-inset rounded-2xl p-4">
+          <div className="neu-inset rounded-xl p-4">
             <div className="flex items-center gap-3">
               <span
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${toneFor(
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${toneFor(
                   user?.name || ''
                 )}`}
               >
@@ -408,16 +412,16 @@ export default function Dashboard() {
 
         <div className="neu-rail min-w-0">
           {/* --------------------------------------------------- mobile topbar */}
-          <header className="glass-bar sticky top-0 z-20 flex items-center justify-between gap-2 px-5 py-3 lg:hidden">
+          <header className="glass-bar sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 lg:hidden">
             <div className="flex min-w-0 items-center gap-2.5">
               <Brand size="sm" />
-              <span className="truncate text-[11px] text-ink-muted">{user?.name}</span>
+              <span className="hidden truncate text-[11px] text-ink-muted min-[400px]:inline">{user?.name}</span>
             </div>
-            <div className="flex shrink-0 gap-1.5">
-              <Link to="/workers" className="neu-btn neu-btn-sm rounded-xl">
+            <div className="ml-auto flex shrink-0 gap-1.5">
+              <Link to="/workers" className="neu-btn neu-btn-sm rounded-lg">
                 Workers
               </Link>
-              <button onClick={logout} className="neu-btn neu-btn-sm rounded-xl">
+              <button onClick={logout} className="neu-btn neu-btn-sm rounded-lg">
                 Log out
               </button>
             </div>
@@ -426,7 +430,7 @@ export default function Dashboard() {
           <main className="mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-9">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Jobs</h1>
+                <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Jobs</h1>
                 <p className="mt-1 text-sm text-ink-muted">
                   Post a role, share the link, and take one person from applicant to hired.
                 </p>
@@ -438,7 +442,7 @@ export default function Dashboard() {
             </div>
 
             {user?.is_guest && (
-              <div className="neu-inset mb-6 rounded-2xl px-4 py-3 text-[13px] text-ink-soft">
+              <div className="neu-inset mb-6 rounded-xl px-4 py-3 text-[13px] text-ink-soft">
                 You are posting as a guest. Your jobs and applicants stay on this device's browser.
                 {' '}
                 <Link to="/profile" className="font-semibold text-brand hover:underline">
@@ -451,9 +455,9 @@ export default function Dashboard() {
             {summary && (
               <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
                 {statCards.map(card => (
-                  <div key={card.label} className="neu rounded-2xl p-4">
+                  <div key={card.label} className="neu rounded-xl p-4">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-2xl font-bold tracking-tight text-ink">{card.value}</span>
+                      <span className="text-2xl font-semibold tracking-tight text-ink">{card.value}</span>
                       {card.accent && card.value > 0 && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
                     </div>
                     <div className="mt-1 text-[13px] font-semibold text-ink-soft">{card.label}</div>
@@ -468,14 +472,14 @@ export default function Dashboard() {
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
               {/* ------------------------------------------------ job list */}
-              <section>
+              <section className="min-w-0">
                 <div className="mb-3 flex items-center justify-between px-1">
                   <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Your jobs</h2>
                   <span className="text-[11px] font-semibold text-ink-faint">{jobs.length}</span>
                 </div>
 
                 {showForm && (
-                  <form onSubmit={createJob} className="neu mb-3 space-y-2.5 rounded-2xl p-4">
+                  <form onSubmit={createJob} className="neu mb-3 space-y-2.5 rounded-xl p-4">
                     <div className="mb-1 text-sm font-semibold text-ink">New job</div>
                     <label htmlFor="dash-job-title" className="sr-only">
                       Job title
@@ -592,7 +596,7 @@ export default function Dashboard() {
 
                 <div className="space-y-2.5">
                   {jobs.length === 0 && (
-                    <div className="neu-inset rounded-2xl p-5">
+                    <div className="neu-inset rounded-xl p-5">
                       <div className="text-sm font-semibold text-ink">No jobs yet</div>
                       <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
                         Post your first role and the board starts sending you applicants.
@@ -606,7 +610,7 @@ export default function Dashboard() {
                       <button
                         key={j.id}
                         onClick={() => openJob(j.id)}
-                        className={`w-full rounded-2xl p-4 text-left transition-shadow duration-200 ${
+                        className={`w-full rounded-xl p-4 text-left transition-shadow duration-200 ${
                           active ? 'neu-inset' : 'neu-sm hover:text-ink'
                         }`}
                       >
@@ -641,7 +645,7 @@ export default function Dashboard() {
                           </span>
                         </div>
                         <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
-                          <span className="neu-chip inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-surface px-1 font-bold text-ink-soft">
+                          <span className="neu-chip inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-tone-neutral px-1 font-semibold text-ink-soft">
                             {j.applicant_count}
                           </span>
                           applicant{j.applicant_count == 1 ? '' : 's'}
@@ -653,11 +657,11 @@ export default function Dashboard() {
               </section>
 
               {/* --------------------------------------------------- detail */}
-              <section>
+              <section className="min-w-0">
                 {!selected ? (
-                  <div className="neu-inset flex min-h-[340px] items-center justify-center rounded-[1.5rem] p-8 text-center">
+                  <div className="neu-inset flex min-h-[340px] items-center justify-center rounded-xl p-8 text-center">
                     <div className="max-w-xs">
-                      <div className="neu-sm mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-ink-muted">
+                      <div className="neu-sm mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl text-ink-muted">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
                           <rect x="3" y="7" width="18" height="13" rx="2" />
                           <path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7" strokeLinecap="round" />
@@ -670,11 +674,11 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="neu rounded-[1.5rem] p-5 sm:p-6">
+                  <div className="neu rounded-xl p-5 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-[18px] font-bold tracking-tight text-ink">{selected.title}</h2>
+                          <h2 className="text-[18px] font-semibold tracking-tight text-ink">{selected.title}</h2>
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                               selected.status === 'open' ? 'text-brand' : 'text-ink-muted'
@@ -761,14 +765,14 @@ export default function Dashboard() {
                               {moreApps ? 'Loading…' : 'Show more'}
                             </button>
                           )}
-                          <span className="neu-inset rounded-full px-2.5 py-0.5 text-[11px] font-bold text-ink-soft">
+                          <span className="neu-inset rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft">
                             {appPaging.total || apps.length}
                           </span>
                         </div>
                       </div>
 
                       {apps.length === 0 ? (
-                        <div className="neu-inset rounded-2xl p-6 text-center">
+                        <div className="neu-inset rounded-xl p-6 text-center">
                           <div className="text-[13px] font-semibold text-ink">No applications yet</div>
                           <p className="mx-auto mt-1 max-w-xs text-[12px] leading-relaxed text-ink-muted">
                             Copy the apply link and share it on WhatsApp, or hand it to walk-in candidates.
@@ -777,10 +781,10 @@ export default function Dashboard() {
                       ) : (
                         <div className="space-y-3">
                           {apps.map(a => (
-                            <div key={a.id} className="neu-sm rounded-2xl p-4">
+                            <div key={a.id} className="neu-sm rounded-xl p-4">
                               <div className="flex items-start gap-3">
                                 <span
-                                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${toneFor(
+                                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${toneFor(
                                     a.name
                                   )}`}
                                 >
@@ -1045,7 +1049,7 @@ function Modal({ title, subtitle, onClose, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(44,32,24,0.2)] p-4 py-10 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-4 py-10 "
       onClick={onClose}
       role="presentation"
     >
@@ -1053,12 +1057,12 @@ function Modal({ title, subtitle, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="neu relative w-full max-w-sm rounded-[2rem] p-6"
+        className="neu relative w-full max-w-sm rounded-xl p-6"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-ink">{title}</h2>
             {subtitle && <p className="mt-1 truncate text-sm text-ink-muted">{subtitle}</p>}
           </div>
           <button

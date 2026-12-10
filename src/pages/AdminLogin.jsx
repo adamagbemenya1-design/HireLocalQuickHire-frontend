@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { setToken } from '../lib/session.js'
+import { setToken, getToken } from '../lib/session.js'
 
 /* The admin console has its own door. It uses the same /auth/login endpoint
    as everyone else, but it refuses to move on unless the account that comes
@@ -22,6 +22,10 @@ export default function AdminLogin() {
      signed-in account is left alone: replacing their session silently would
      be a surprise, so they see the form instead. */
   useEffect(() => {
+    if (!getToken()) {
+      setChecking(false)
+      return
+    }
     let cancelled = false
     api('/auth/me')
       .then(res => {
@@ -75,7 +79,7 @@ export default function AdminLogin() {
   if (checking) {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
-        <div className="neu-sm h-72 w-full max-w-sm animate-pulse rounded-[1.75rem]" />
+        <div className="neu-sm h-72 w-full max-w-sm animate-pulse rounded-xl" />
       </div>
     )
   }
@@ -87,15 +91,15 @@ export default function AdminLogin() {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-4">
-        <div className="neu rise w-full max-w-sm rounded-[1.75rem] p-6 sm:p-7">
-          <div className="neu-inset flex h-11 w-11 items-center justify-center rounded-2xl text-ink-soft">
+        <div className="neu rise w-full max-w-sm rounded-xl p-6 sm:p-7">
+          <div className="neu-inset flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M12 3l7 3v5c0 4.2-2.9 7.7-7 9-4.1-1.3-7-4.8-7-9V6l7-3z" strokeLinejoin="round" />
               <path d="M9.5 12l1.8 1.8 3.4-3.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
 
-          <h1 className="mt-4 text-[19px] font-bold tracking-tight text-ink">Admin sign in</h1>
+          <h1 className="mt-4 text-[19px] font-semibold tracking-tight text-ink">Admin sign in</h1>
           <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
             For HireLocal moderators. Accounts are created by the team, not through public sign-up.
           </p>

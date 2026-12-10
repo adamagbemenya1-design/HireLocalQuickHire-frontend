@@ -24,7 +24,7 @@ export default function Support() {
       </header>
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:px-8">
-        <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Help and support</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Help and support</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           Write to us and a person reads it. Include the email on your account and, when it is about a job, the
           link to the job.
@@ -37,7 +37,7 @@ export default function Support() {
           Email {SUPPORT_EMAIL}
         </a>
 
-        <section className="neu mt-8 rounded-2xl p-5 sm:p-6">
+        <section className="neu mt-8 rounded-xl p-5 sm:p-6">
           <h2 className="text-[15px] font-semibold text-ink">Common things</h2>
           <ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-ink-soft">
             <li>
@@ -63,7 +63,7 @@ export default function Support() {
           </ul>
         </section>
 
-        <section className="neu-inset mt-4 rounded-2xl p-5 text-[13px] leading-relaxed text-ink-soft">
+        <section className="neu-inset mt-4 rounded-xl p-5 text-[13px] leading-relaxed text-ink-soft">
           <h2 className="text-[15px] font-semibold text-ink">Safety</h2>
           <p className="mt-2">
             Never send money to get a job. A real business does not ask a worker to pay before the first day. If

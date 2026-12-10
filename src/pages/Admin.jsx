@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { clearToken } from '../lib/session.js'
+import { clearToken, getToken } from '../lib/session.js'
 
 /* The admin console. Every call goes to /api/admin/*, which the backend
    guards with protect + adminOnly, so hiding this page is only a courtesy:
@@ -31,6 +31,10 @@ export default function Admin() {
   }
 
   useEffect(() => {
+    if (!getToken()) {
+      nav('/admin/login', { replace: true })
+      return
+    }
     let cancelled = false
     api('/auth/me')
       .then(res => {
@@ -70,7 +74,7 @@ export default function Admin() {
         <div className="neu-sm h-8 w-44 animate-pulse rounded-xl" />
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map(i => (
-            <div key={i} className="neu-sm h-24 animate-pulse rounded-2xl" />
+            <div key={i} className="neu-sm h-24 animate-pulse rounded-xl" />
           ))}
         </div>
       </div>
@@ -80,10 +84,10 @@ export default function Admin() {
   return (
     <div className="min-h-screen">
       <header className="glass-bar sticky top-0 z-20">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-8">
           <div className="flex items-center gap-2">
             <Brand size="md" />
-            <span className="neu-inset rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-brand">
+            <span className="neu-inset rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-brand max-[359px]:hidden">
               Admin
             </span>
           </div>
@@ -97,7 +101,7 @@ export default function Admin() {
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-7 sm:px-8">
-        <div className="neu-inset mb-6 flex flex-wrap gap-1.5 rounded-2xl p-1.5">
+        <div className="neu-inset mb-6 flex flex-wrap gap-1.5 rounded-xl p-1.5">
           {TABS.map(([value, label]) => (
             <button
               key={value}
@@ -106,12 +110,12 @@ export default function Admin() {
                 setError('')
               }}
               className={`rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors duration-200 ${
-                tab === value ? 'neu-sm text-brand' : 'text-ink-muted hover:text-ink'
+                tab === value ? 'neu-sm text-brand' : 'text-ink-soft hover:text-ink'
               }`}
             >
               {label}
               {value === 'reports' && stats?.openReports > 0 && (
-                <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">
+                <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[10px] font-semibold text-ink">
                   {stats.openReports}
                 </span>
               )}
@@ -133,7 +137,7 @@ export default function Admin() {
 
 /* ---------------------------------------------------------------- overview */
 function Overview({ stats, onRefresh }) {
-  if (!stats) return <div className="neu-sm h-40 animate-pulse rounded-2xl" />
+  if (!stats) return <div className="neu-sm h-40 animate-pulse rounded-xl" />
 
   const cards = [
     ['Job seekers', stats.seekers, 'Worker accounts'],
@@ -154,8 +158,8 @@ function Overview({ stats, onRefresh }) {
     <>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {cards.map(([label, value, hint]) => (
-          <div key={label} className="neu rounded-2xl p-4">
-            <div className="text-2xl font-bold tracking-tight text-ink">{value}</div>
+          <div key={label} className="neu rounded-xl p-4">
+            <div className="text-2xl font-semibold tracking-tight text-ink">{value}</div>
             <div className="mt-1 text-[13px] font-semibold text-ink-soft">{label}</div>
             <div className="mt-0.5 text-[11px] text-ink-faint">{hint}</div>
           </div>
@@ -166,7 +170,7 @@ function Overview({ stats, onRefresh }) {
         {more.map(([label, value]) => (
           <div key={label} className="neu-sm flex items-center justify-between rounded-xl px-4 py-3">
             <span className="text-[13px] font-medium text-ink-soft">{label}</span>
-            <span className="text-sm font-bold text-ink">{value}</span>
+            <span className="text-sm font-semibold text-ink">{value}</span>
           </div>
         ))}
       </div>
@@ -277,15 +281,15 @@ function Users({ onError, onFlash, onRefresh }) {
       </form>
 
       {users === null ? (
-        <div className="neu-sm h-48 animate-pulse rounded-2xl" />
+        <div className="neu-sm h-48 animate-pulse rounded-xl" />
       ) : users.length === 0 ? (
-        <div className="neu-inset rounded-2xl p-6 text-center text-[13px] text-ink-muted">No accounts match.</div>
+        <div className="neu-inset rounded-xl p-6 text-center text-[13px] text-ink-muted">No accounts match.</div>
       ) : (
         <>
           <p className="mb-2 px-1 text-[11px] font-semibold text-ink-faint">{total} account(s)</p>
           <ul className="space-y-2.5">
             {users.map(user => (
-              <li key={user.id} className="neu-sm rounded-2xl p-4">
+              <li key={user.id} className="neu-sm rounded-xl p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -428,13 +432,13 @@ function Jobs({ onError, onFlash }) {
       </form>
 
       {jobs === null ? (
-        <div className="neu-sm h-48 animate-pulse rounded-2xl" />
+        <div className="neu-sm h-48 animate-pulse rounded-xl" />
       ) : jobs.length === 0 ? (
-        <div className="neu-inset rounded-2xl p-6 text-center text-[13px] text-ink-muted">No jobs match.</div>
+        <div className="neu-inset rounded-xl p-6 text-center text-[13px] text-ink-muted">No jobs match.</div>
       ) : (
         <ul className="space-y-2.5">
           {jobs.map(job => (
-            <li key={job.id} className="neu-sm rounded-2xl p-4">
+            <li key={job.id} className="neu-sm rounded-xl p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -541,7 +545,7 @@ function Reports({ onError, onFlash, onRefresh }) {
 
   return (
     <>
-      <div className="neu-inset mb-4 inline-flex rounded-2xl p-1.5">
+      <div className="neu-inset mb-4 inline-flex rounded-xl p-1.5">
         {['open', 'resolved', 'dismissed'].map(value => (
           <button
             key={value}
@@ -556,15 +560,15 @@ function Reports({ onError, onFlash, onRefresh }) {
       </div>
 
       {reports === null ? (
-        <div className="neu-sm h-48 animate-pulse rounded-2xl" />
+        <div className="neu-sm h-48 animate-pulse rounded-xl" />
       ) : reports.length === 0 ? (
-        <div className="neu-inset rounded-2xl p-6 text-center text-[13px] text-ink-muted">
+        <div className="neu-inset rounded-xl p-6 text-center text-[13px] text-ink-muted">
           Nothing {status} — the queue is clear.
         </div>
       ) : (
         <ul className="space-y-2.5">
           {reports.map(report => (
-            <li key={report.id} className="neu-sm rounded-2xl p-4">
+            <li key={report.id} className="neu-sm rounded-xl p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">

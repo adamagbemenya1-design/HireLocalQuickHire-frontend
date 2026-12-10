@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { isEmployer, isSeeker } from '../lib/roles'
+import { getToken } from '../lib/session.js'
 import { isQuickHire } from '../components/Cards.jsx'
 
 import Brand from '../components/Brand.jsx'
@@ -51,6 +52,7 @@ export default function JobPage() {
 
   /* a signed-in job seeker should not have to retype their own details */
   useEffect(() => {
+    if (!getToken()) return
     let cancelled = false
     api('/auth/me')
       .then(res => {
@@ -99,8 +101,8 @@ export default function JobPage() {
         <Header business={null} />
         <main className="mx-auto max-w-5xl px-6 py-10">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="neu-sm h-72 animate-pulse rounded-3xl" />
-            <div className="neu-sm h-96 animate-pulse rounded-3xl" />
+            <div className="neu-sm h-72 animate-pulse rounded-xl" />
+            <div className="neu-sm h-96 animate-pulse rounded-xl" />
           </div>
         </main>
       </div>
@@ -112,14 +114,14 @@ export default function JobPage() {
       <div className="min-h-screen">
         <Header business={null} />
         <main className="mx-auto max-w-md px-6 py-20">
-          <div className="neu rounded-[2rem] p-9 text-center">
-            <div className="neu-inset mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl text-ink-muted">
+          <div className="neu rounded-xl p-9 text-center">
+            <div className="neu-inset mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl text-ink-muted">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 8v4m0 4h.01" strokeLinecap="round" />
               </svg>
             </div>
-            <h1 className="text-lg font-bold tracking-tight text-ink">This job isn’t available</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-ink">This job isn’t available</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               {loadError || 'The role may have been removed, or the link is incomplete.'}
             </p>
@@ -141,10 +143,10 @@ export default function JobPage() {
       <main className="mx-auto max-w-5xl px-6 py-10">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           <div className="space-y-4">
-            <section className="neu rise rounded-[2rem] p-6 sm:p-7">
+            <section className="neu rise rounded-xl p-6 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="neu-inset inline-flex h-12 w-12 items-center justify-center rounded-2xl text-xs font-bold text-ink-soft">
+                  <span className="neu-inset inline-flex h-12 w-12 items-center justify-center rounded-xl text-xs font-semibold text-ink-soft">
                     {initials(job.business_name)}
                   </span>
                   <div>
@@ -173,7 +175,7 @@ export default function JobPage() {
                 </span>
               </div>
 
-              <h1 className="mt-6 text-[2rem] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+              <h1 className="mt-6 text-[2rem] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[2.4rem]">
                 {job.title}
               </h1>
 
@@ -191,7 +193,7 @@ export default function JobPage() {
             </section>
 
             {job.description && (
-              <section className="neu-inset rounded-[1.5rem] p-6">
+              <section className="neu-inset rounded-xl p-6">
                 <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
                   About the role
                 </h2>
@@ -231,14 +233,14 @@ export default function JobPage() {
 
           <aside className="rise rise-1 lg:sticky lg:top-24">
             {closed && (
-              <div className="neu-inset rounded-[1.5rem] p-6">
-                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-2xl text-warn">
+              <div className="neu-inset rounded-xl p-6">
+                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-xl text-warn">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                     <path d="M12 8v5m0 4h.01" strokeLinecap="round" />
                     <path d="M10.3 4.3h3.4l6.2 10.8a2 2 0 01-1.7 3H5.8a2 2 0 01-1.7-3l6.2-10.8z" />
                   </svg>
                 </div>
-                <h2 className="mt-4 text-[17px] font-bold tracking-tight text-ink">Applications are closed</h2>
+                <h2 className="mt-4 text-[17px] font-semibold tracking-tight text-ink">Applications are closed</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   {job.business_name} is no longer taking new applications for this role. If you already applied,
                   they’ll contact you directly.
@@ -247,8 +249,8 @@ export default function JobPage() {
             )}
 
             {!closed && submitted && (
-              <div className="neu rounded-[1.5rem] p-6">
-                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-2xl text-brand">
+              <div className="neu rounded-xl p-6">
+                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-xl text-brand">
                   <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
                     <path
                       fillRule="evenodd"
@@ -257,7 +259,7 @@ export default function JobPage() {
                     />
                   </svg>
                 </div>
-                <h2 className="mt-4 text-[17px] font-bold tracking-tight text-ink">Application sent</h2>
+                <h2 className="mt-4 text-[17px] font-semibold tracking-tight text-ink">Application sent</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   Thanks, <strong className="font-semibold text-ink">{submitted.name}</strong>. Your details are
                   with <strong className="font-semibold text-ink">{job.business_name}</strong>. If they’d like to
@@ -271,13 +273,13 @@ export default function JobPage() {
             )}
 
             {!closed && !submitted && employer && (
-              <div className="neu-inset rounded-[1.5rem] p-6">
-                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-2xl text-ink-soft">
+              <div className="neu-inset rounded-xl p-6">
+                <div className="neu-sm flex h-12 w-12 items-center justify-center rounded-xl text-ink-soft">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                     <path d="M4 19h16M6 19V7h12v12M10 11h4M10 15h4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h2 className="mt-4 text-[17px] font-bold tracking-tight text-ink">You’re signed in as an employer</h2>
+                <h2 className="mt-4 text-[17px] font-semibold tracking-tight text-ink">You’re signed in as an employer</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   Employer accounts post roles and review applicants — they don’t apply for them. Open your dashboard
                   to manage your own listings, or log in with a job seeker account to apply.
@@ -289,8 +291,8 @@ export default function JobPage() {
             )}
 
             {!closed && !submitted && !employer && (
-              <div className="neu rounded-[1.5rem] p-6">
-                <h2 className="text-[17px] font-bold tracking-tight text-ink">Apply for this job</h2>
+              <div className="neu rounded-xl p-6">
+                <h2 className="text-[17px] font-semibold tracking-tight text-ink">Apply for this job</h2>
                 <p className="mt-1 text-sm text-ink-muted">No account needed — just your name and phone number.</p>
 
                 <form onSubmit={submit} className="mt-5 space-y-3.5">
@@ -377,7 +379,7 @@ export default function JobPage() {
       </main>
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(44,32,24,0.2)] p-4 py-10 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-4 py-10 "
           onClick={() => setReportOpen(false)}
           role="presentation"
         >
@@ -385,10 +387,10 @@ export default function JobPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Report this listing"
-            className="neu relative w-full max-w-sm rounded-[2rem] p-6"
+            className="neu relative w-full max-w-sm rounded-xl p-6"
             onClick={e => e.stopPropagation()}
           >
-            <h2 className="text-lg font-bold tracking-tight text-ink">Report this listing</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-ink">Report this listing</h2>
             <p className="mt-1 text-sm text-ink-muted">An admin reviews every report.</p>
 
             <form

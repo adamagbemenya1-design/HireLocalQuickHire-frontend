@@ -121,14 +121,14 @@ export default function Workers() {
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <div className="rise">
-          <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Find a worker</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Find a worker</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
             People near you who are available for short shifts and regular work. Their phone number stays private —
             post a job and they apply in one tap.
           </p>
         </div>
 
-        <form onSubmit={search} className="neu mt-6 rounded-2xl p-4 sm:p-5">
+        <form onSubmit={search} className="neu mt-6 rounded-xl p-4 sm:p-5">
           <div className="grid gap-2.5 sm:grid-cols-3">
             <label htmlFor="worker-skill" className="sr-only">
               Skill
@@ -207,11 +207,11 @@ export default function Workers() {
           {workers === null ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map(i => (
-                <div key={i} className="neu-sm h-56 animate-pulse rounded-2xl" />
+                <div key={i} className="neu-sm h-56 animate-pulse rounded-xl" />
               ))}
             </div>
           ) : workers.length === 0 ? (
-            <div className="neu-inset rounded-2xl p-8 text-center">
+            <div className="neu-inset rounded-xl p-8 text-center">
               <div className="text-sm font-semibold text-ink">
                 {filtered ? 'No worker matches that yet' : 'No profiles yet'}
               </div>
@@ -241,7 +241,7 @@ export default function Workers() {
           )}
         </section>
 
-        <section className="neu-inset mt-10 rounded-2xl p-6">
+        <section className="neu-inset mt-10 rounded-xl p-6">
           <h2 className="text-[15px] font-semibold text-ink">How hiring works here</h2>
           <ol className="mt-3 space-y-2 text-[13px] leading-relaxed text-ink-soft">
             <li>1. Post the role with the day, the shift and the pay — it goes live immediately.</li>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { isSeeker } from '../lib/roles'
-import { clearToken } from '../lib/session.js'
+import { clearToken, getToken } from '../lib/session.js'
 import { JobCard } from '../components/Cards.jsx'
 import { STATUS_LABELS, STATUS_TEXT, DOT } from '../lib/stages.js'
 
@@ -13,8 +13,12 @@ import Brand from '../components/Brand.jsx'
 
 export default function FindWork() {
   const nav = useNavigate()
+  const [searchParams] = useSearchParams()
   const [user, setUser] = useState(null)
   const [jobs, setJobs] = useState([])
+  /* the landing page can send a role and an area in the address */
+  const [jobQuery, setJobQuery] = useState(() => searchParams.get('q') || '')
+  const [jobPlace, setJobPlace] = useState(() => searchParams.get('place') || '')
   const [apps, setApps] = useState([])
   const [offers, setOffers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -44,10 +48,12 @@ export default function FindWork() {
            is public. Before, the failed account call sent them home, so the
            jobs that were seeded for them were never on screen. */
         let me = null
-        try {
-          me = await api('/auth/me')
-        } catch {
-          me = null
+        if (getToken()) {
+          try {
+            me = await api('/auth/me')
+          } catch {
+            me = null
+          }
         }
 
         if (me && !isSeeker(me.user)) {
@@ -194,7 +200,7 @@ export default function FindWork() {
           <div className="neu-sm h-8 w-52 animate-pulse rounded-xl" />
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map(i => (
-              <div key={i} className="neu-sm h-52 animate-pulse rounded-2xl" />
+              <div key={i} className="neu-sm h-52 animate-pulse rounded-xl" />
             ))}
           </div>
         </div>
@@ -205,6 +211,20 @@ export default function FindWork() {
   const appliedIds = new Set(apps.map(a => a.job_id))
   const waiting = offers.filter(o => o.status === 'offer_sent')
   const hiredCount = apps.filter(a => a.status === 'hired' || a.status === 'completed').length
+
+  const q = jobQuery.trim().toLowerCase()
+  const placeQuery = jobPlace.trim().toLowerCase()
+  const visibleJobs = jobs.filter(job => {
+    const roleText = [job.title, job.business_name, job.location, job.category, job.job_type]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    const placeText = [job.location, job.business_name]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    return (!q || roleText.includes(q)) && (!placeQuery || placeText.includes(placeQuery))
+  })
 
   /* A new worker can reach this page with an empty profile. Name what is
      missing, because an empty profile sits on the board with nothing for a
@@ -238,7 +258,7 @@ export default function FindWork() {
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         {showPrompt && (
-          <section className="neu rise mb-6 flex flex-col gap-3 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <section className="neu rise mb-6 flex flex-col gap-3 rounded-xl px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold text-ink">Finish your profile</h2>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
@@ -260,7 +280,7 @@ export default function FindWork() {
         )}
         <div className="rise flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Shifts near you</h1>
+            <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Shifts near you</h1>
             <p className="mt-1 text-sm text-ink-muted">
               Most of these start this week. Apply in a tap — your name and number travel with you.
             </p>
@@ -268,9 +288,9 @@ export default function FindWork() {
         </div>
 
         {user && (
-          <div className="neu mt-6 flex flex-wrap items-center gap-4 rounded-2xl p-5">
+          <div className="neu mt-6 flex flex-wrap items-center gap-4 rounded-xl p-5">
             <div className="flex min-w-0 flex-1 items-center gap-4">
-              <span className="neu-inset inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-brand">
+              <span className="neu-inset inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-brand">
                 {(user.full_name || user.email || '?')
                   .split(/\s+/)
                   .slice(0, 2)
@@ -284,13 +304,13 @@ export default function FindWork() {
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
               <span className="neu-inset flex-1 rounded-xl px-3 py-2 text-center sm:flex-none">
-                <span className="block text-base font-bold leading-none text-ink">{apps.length}</span>
+                <span className="block text-base font-semibold leading-none text-ink">{apps.length}</span>
                 <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
                   Applied
                 </span>
               </span>
               <span className="neu-inset flex-1 rounded-xl px-3 py-2 text-center sm:flex-none">
-                <span className="block text-base font-bold leading-none text-brand">{hiredCount}</span>
+                <span className="block text-base font-semibold leading-none text-brand">{hiredCount}</span>
                 <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
                   Hired
                 </span>
@@ -313,11 +333,11 @@ export default function FindWork() {
             </div>
             <div className="space-y-2.5">
               {waiting.map(o => (
-                <div key={o.id} className="neu rounded-2xl p-4 sm:p-5">
+                <div key={o.id} className="neu rounded-xl p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-bold text-ink">{o.title}</span>
+                        <span className="text-[15px] font-semibold text-ink">{o.title}</span>
                         <span className="neu-inset rounded-full px-2 py-0.5 text-[10px] font-semibold text-brand">
                           Offer
                         </span>
@@ -357,23 +377,54 @@ export default function FindWork() {
         )}
 
         <section className="mt-8">
-          <div className="mb-4 flex items-center justify-between px-1">
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Shifts open now</h2>
-            <span className="text-[11px] font-semibold text-ink-faint">
-              {jobPaging.total || jobs.length}
-            </span>
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                Shifts open now
+              </h2>
+              <p className="mt-1 text-[12px] text-ink-muted">Filter by role, business, or area.</p>
+            </div>
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+              <label htmlFor="job-search" className="sr-only">
+                Search jobs
+              </label>
+              <input
+                id="job-search"
+                className="field sm:w-64"
+                placeholder="Role or business"
+                value={jobQuery}
+                onChange={e => setJobQuery(e.target.value)}
+              />
+              <label htmlFor="job-place" className="sr-only">
+                Area
+              </label>
+              <input
+                id="job-place"
+                className="field sm:w-40"
+                placeholder="Area"
+                value={jobPlace}
+                onChange={e => setJobPlace(e.target.value)}
+              />
+              <span className="col-span-2 shrink-0 text-[11px] font-medium text-ink-faint sm:col-span-1">
+                {visibleJobs.length} of {jobPaging.total || jobs.length}
+              </span>
+            </div>
           </div>
 
-          {jobs.length === 0 ? (
-            <div className="neu-inset rounded-2xl p-8 text-center">
-              <div className="text-sm font-semibold text-ink">Nothing open right now</div>
+          {visibleJobs.length === 0 ? (
+            <div className="neu-inset rounded-xl p-8 text-center">
+              <div className="text-sm font-semibold text-ink">
+                {jobs.length === 0 ? 'Nothing open right now' : 'No jobs match that search'}
+              </div>
               <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
-                Check back soon — new roles from local businesses appear here.
+                {jobs.length === 0
+                  ? 'Check back soon — new roles from local businesses appear here.'
+                  : 'Try a shorter word, or clear the search.'}
               </p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {jobs.map(job => (
+              {visibleJobs.map(job => (
                 <JobCard
                   key={job.id}
                   job={job}
@@ -425,7 +476,7 @@ export default function FindWork() {
           </div>
 
           {apps.length === 0 ? (
-            <div className="neu-inset rounded-2xl p-8 text-center">
+            <div className="neu-inset rounded-xl p-8 text-center">
               <div className="text-sm font-semibold text-ink">No applications yet</div>
               <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
                 Tap “Apply” on a role above and it lands straight with the business.
@@ -434,7 +485,7 @@ export default function FindWork() {
           ) : (
             <div className="space-y-2.5">
               {apps.map(a => (
-                <div key={a.id} className="neu-sm flex flex-wrap items-center gap-3 rounded-2xl p-4">
+                <div key={a.id} className="neu-sm flex flex-wrap items-center gap-3 rounded-xl p-4">
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[14px] font-semibold text-ink">{a.title}</div>
                     <div className="truncate text-[11px] text-ink-muted">
@@ -467,7 +518,7 @@ export default function FindWork() {
 
       {target && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(44,32,24,0.2)] p-4 py-10 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-4 py-10 "
           onClick={() => (busyId ? null : setTarget(null))}
           role="presentation"
         >
@@ -475,12 +526,12 @@ export default function FindWork() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="apply-title"
-            className="neu relative w-full max-w-sm rounded-[2rem] p-6"
+            className="neu relative w-full max-w-sm rounded-xl p-6"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 id="apply-title" className="text-lg font-bold tracking-tight text-ink">
+                <h2 id="apply-title" className="text-lg font-semibold tracking-tight text-ink">
                   Apply for this role
                 </h2>
                 <p className="mt-1 truncate text-sm text-ink-muted">
