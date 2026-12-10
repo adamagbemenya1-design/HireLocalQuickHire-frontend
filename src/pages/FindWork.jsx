@@ -246,14 +246,22 @@ export default function FindWork() {
             <span className="neu-inset hidden rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-soft sm:inline-flex">
               Job seeker
             </span>
-            <Link to="/profile" className="neu-btn neu-btn-xs rounded-xl">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
-              My profile
-            </Link>
-            <button onClick={logout} className="neu-btn neu-btn-xs rounded-xl">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Log out
-            </button>
+            {user ? (
+              <>
+                <Link to="/profile" className="neu-btn neu-btn-xs rounded-xl">
+                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
+                  My profile
+                </Link>
+                <button onClick={logout} className="neu-btn neu-btn-xs rounded-xl">
+                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <button onClick={() => nav('/')} className="neu-btn neu-btn-xs rounded-xl">
+                Log in
+              </button>
+            )}
           </div>
         </div>
       </header>
