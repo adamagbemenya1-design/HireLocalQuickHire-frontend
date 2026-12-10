@@ -175,30 +175,14 @@ export default function Home() {
           <Brand size="md" />
 
           <div className="relative z-50 flex items-center gap-2">
-            {!me ? (
-              <button type="button" onClick={() => openAccount('login')} className="neu-btn h-10 border-0">
-                Log in
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => nav(accountPath)}
-                className="neu-btn h-10 max-w-[38vw] truncate border-0"
-                title={accountLabel}
-              >
-                {accountLabel}
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setMenuOpen(v => !v)}
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="neu-btn inline-flex h-10 items-center gap-2 border-0 px-3"
+              className="neu-btn inline-flex h-10 items-center justify-center border-0 px-3"
             >
-              <span className="hidden text-[13px] font-medium sm:inline">Menu</span>
               {menuOpen ? (
                 <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -221,15 +205,19 @@ export default function Home() {
             />
             <div className="absolute left-4 right-4 top-[calc(100%+0.5rem)] z-50 rounded-xl bg-white p-2 shadow-md sm:left-auto sm:right-8 sm:w-[340px]">
               <nav id="site-menu" className="space-y-1">
-              <div className="px-2 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                Browse
-              </div>
-              {!hideWork && (
-                              <button
-                type="button"
-                onClick={goFindWork}
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
+                Home
+              </Link>
+              {!hideWork && (
+                <button
+                  type="button"
+                  onClick={goFindWork}
+                  className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+                >
                   Find work
                 </button>
               )}
@@ -240,32 +228,39 @@ export default function Home() {
               >
                 Find workers
               </Link>
-              <a
-                href="#quickhire"
-                onClick={() => setMenuOpen(false)}
+              <button
+                type="button"
+                onClick={goHire}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
-                QuickHire
-              </a>
+                Post a job
+              </button>
               <a
                 href="#how-it-works"
                 onClick={() => setMenuOpen(false)}
                 className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
-                How it works
+                About
               </a>
 
               <div className="my-2 h-px bg-line" />
               {!me ? (
-                <>
+                <div className="flex gap-2 px-2">
                   <button
                     type="button"
-                    onClick={goHire}
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-semibold text-ink hover:bg-surface"
+                    onClick={() => openAccount('login')}
+                    className="flex-1 rounded-lg bg-surface px-3 py-2 text-center text-sm font-medium text-ink hover:bg-tone-brand"
                   >
-                    Post a job
-                                        </button>
-                </>
+                    Log in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAccount('signup')}
+                    className="flex-1 rounded-lg bg-brand px-3 py-2 text-center text-sm font-medium text-white hover:opacity-90"
+                  >
+                    Sign up
+                  </button>
+                </div>
               ) : (
                 <>
                   <div className="flex items-center rounded-lg px-2 py-2.5">
@@ -299,119 +294,107 @@ export default function Home() {
       </header>
 
       <main>
-        {/* Hero: the promise, the search, and a live slice of the board. */}
-        <section className="relative isolate overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[520px] sm:block sm:inset-0 sm:h-auto"
-          >
-            <img
-              src="/hero-team.webp"
-              alt=""
-              className="h-full w-full object-cover object-[85%_20%] saturate-[1.32] contrast-[1.08] sm:object-[62%_28%]"
-            />
-            <div className="absolute inset-0 bg-transparent sm:bg-[#d9ec9f]/0" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#b8dd7a]/80 from-30% via-[#b8dd7a]/60 via-55% to-transparent sm:bg-gradient-to-br sm:from-[#d9ec9f]/35 sm:via-[#e3f0b8]/10 sm:to-transparent" />
-            <div className="absolute inset-0 hidden bg-gradient-to-r from-[#d9ec9f] from-20% via-[#e3f0b8]/60 via-50% to-[#e3f0b8]/0 sm:block" />
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#f7fee7] to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white via-white/80 to-transparent sm:h-1/2 sm:via-white/85" />
-            <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white/85 to-transparent sm:hidden" />
-          </div>
-
+        {/* Hero: two-column layout with text/search on the left and a photo on the right. */}
+        <section className="mt-6 mx-4 rounded-2xl bg-[#f4f8ed] shadow-sm sm:mx-6 lg:mx-8 overflow-hidden">
           <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
-          <div className="relative flex min-h-[620px] max-w-full flex-col rounded-xl p-4 backdrop-blur-xl sm:min-h-0 sm:max-w-3xl sm:block sm:rounded-none sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-            <div className="absolute inset-0 -z-10 overflow-hidden rounded-xl sm:hidden">
-              <img
-                src="/hero-team.webp"
-                alt=""
-                className="h-full w-full object-cover object-right saturate-[1.32] contrast-[1.08]"
-              />
-              <div className="absolute inset-0 bg-[#b8dd7a]/40" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#b8dd7a]/80 via-[#b8dd7a]/40 to-transparent" />
-              <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white/85 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent" />
-            </div>
-            <h1 className="max-w-2xl text-2xl font-semibold leading-[1.02] tracking-[-0.045em] text-white drop-shadow-md sm:text-ink sm:text-6xl lg:text-[4.35rem]">
-              Local people.
-              <br />
-              <span className="text-brand">Quick hires.</span>
-            </h1>
+            <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+              <div>
+                <h1 className="text-4xl font-bold tracking-tight text-[#171917] sm:text-5xl lg:text-6xl">
+                  Find local people.
+                  <br />
+                  <span className="text-[#4d7c0f]">Get work done.</span>
+                </h1>
+                <p className="mt-5 max-w-xl text-base leading-7 text-[#737873]">
+                  QuickHire connects neighbourhood businesses with reliable local workers. Find opportunities, hire skilled people and get work done faster, right where you are.
+                </p>
 
-            <div className="mt-auto inline-block rounded-lg border border-white/20 bg-white/10 p-2 backdrop-blur-md sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-            <p className="max-w-xl text-sm leading-6 text-white drop-shadow-md sm:text-ink-soft sm:text-base">
-              QuickHire connects neighbourhood businesses with people ready to work.
-              Post a role, find someone nearby, and get started today.
-            </p>
-            </div>
-
-            <form
-              onSubmit={searchJobs}
-              className="mt-5 flex flex-col gap-2 rounded-xl border border-line bg-white p-1.5 shadow-sm transition-colors duration-150 focus-within:border-brand/40 sm:flex-row sm:items-center"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2">
-                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-ink-faint" fill="none" stroke="currentColor" strokeWidth="1.7">
-                  <circle cx="9" cy="9" r="5.5" />
-                  <path d="M13.2 13.2L17 17" strokeLinecap="round" />
-                </svg>
-                <input
-                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint"
-                  placeholder="Job title or skill"
-                  aria-label="Job title or skill"
-                  value={search.q}
-                  onChange={e => setSearch({ ...search, q: e.target.value })}
-                />
-              </div>
-              <div className="hidden h-7 w-px bg-line sm:block" />
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2">
-                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-ink-faint" fill="none" stroke="currentColor" strokeWidth="1.7">
-                  <path d="M10 17s5-4.2 5-8a5 5 0 10-10 0c0 3.8 5 8 5 8z" strokeLinejoin="round" />
-                  <circle cx="10" cy="9" r="1.8" />
-                </svg>
-                <input
-                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint"
-                  placeholder="Area, e.g. Osu"
-                  aria-label="Area"
-                  value={search.place}
-                  onChange={e => setSearch({ ...search, place: e.target.value })}
-                />
-              </div>
-              <button type="submit" className="neu-primary sm:min-w-[104px]">
-                Search
-              </button>
-            </form>
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-muted">
-              <span>Popular:</span>
-              {POPULAR.map(term => (
-                <button
-                  key={term}
-                  type="button"
-                  onClick={() => searchFor(term)}
-                  className="font-medium text-ink-soft transition-colors duration-150 hover:text-brand"
+                <form
+                  onSubmit={searchJobs}
+                  className="mt-8 flex flex-col gap-2 rounded-2xl border border-[#e7e9e4] bg-white p-2 shadow-sm sm:flex-row sm:items-center"
                 >
-                  {term}
-                </button>
-              ))}
-            </div>
+                  <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2">
+                    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#9a9e98]" fill="none" stroke="currentColor" strokeWidth="1.7">
+                      <circle cx="9" cy="9" r="5.5" />
+                      <path d="M13.2 13.2L17 17" strokeLinecap="round" />
+                    </svg>
+                    <input
+                      className="w-full bg-transparent text-sm text-[#171917] outline-none placeholder:text-[#9a9e98]"
+                      placeholder="Job title or skill"
+                      aria-label="Job title or skill"
+                      value={search.q}
+                      onChange={e => setSearch({ ...search, q: e.target.value })}
+                    />
+                  </div>
+                  <div className="hidden h-7 w-px bg-[#e7e9e4] sm:block" />
+                  <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2">
+                    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#9a9e98]" fill="none" stroke="currentColor" strokeWidth="1.7">
+                      <path d="M10 17s5-4.2 5-8a5 5 0 10-10 0c0 3.8 5 8 5 8z" strokeLinejoin="round" />
+                      <circle cx="10" cy="9" r="1.8" />
+                    </svg>
+                    <input
+                      className="w-full bg-transparent text-sm text-[#171917] outline-none placeholder:text-[#9a9e98]"
+                      placeholder="Area, e.g. Osu"
+                      aria-label="Area"
+                      value={search.place}
+                      onChange={e => setSearch({ ...search, place: e.target.value })}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-[#4d7c0f] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3f6212]"
+                  >
+                    Search
+                  </button>
+                </form>
 
-            <p className="mt-8 text-[13px] text-ink-muted">
-              Looking for work?{' '}
-              <button
-                type="button"
-                onClick={goFindWork}
-                className="font-semibold text-brand underline decoration-[#d9f99d] decoration-2 underline-offset-4 hover:decoration-brand"
-              >
-                Create a free profile
-              </button>
-            </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-[#737873]">
+                  <span>Popular:</span>
+                  {POPULAR.map(term => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => searchFor(term)}
+                      className="font-medium text-[#333733] transition-colors hover:text-[#4d7c0f]"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={goFindWork}
+                    className="rounded-xl bg-[#4d7c0f] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3f6212]"
+                  >
+                    Find Work
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goHire}
+                    className="rounded-xl bg-[#4d7c0f] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3f6212]"
+                  >
+                    Hire Someone
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl shadow-sm">
+                <img
+                  src="/hero-team.webp"
+                  alt="Skilled local workers"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
           </div>
 
-          <aside className="mt-10">
+          <aside className="mx-auto max-w-7xl px-5 pb-12 sm:px-8">
             <div className="mb-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4d7c0f]">
                 Choose your path
               </p>
-              <p className="mt-1 text-[13px] text-ink-muted">
+              <p className="mt-1 text-[13px] text-[#737873]">
                 Two ways to hire. Pick the one that fits the job.
               </p>
             </div>
@@ -420,35 +403,35 @@ export default function Home() {
               <button
                 type="button"
                 onClick={goHire}
-                className="group flex flex-col items-start rounded-xl border border-line border-t-2 border-t-ink bg-white p-6 text-left shadow-sm transition-colors duration-150 hover:bg-surface"
+                className="group flex flex-col items-start rounded-xl border border-[#e7e9e4] border-t-2 border-t-[#4d7c0f] bg-white p-6 text-left shadow-sm transition-colors hover:bg-[#f7f8f5]"
               >
                 <span className="flex w-full items-start justify-between gap-3">
                   <span>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a9e98]">
                       Hiring
                     </span>
-                    <span className="mt-1 block text-xl font-semibold tracking-[-0.02em] text-ink">
+                    <span className="mt-1 block text-xl font-semibold tracking-[-0.02em] text-[#171917]">
                       For regular roles
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[10px] font-semibold text-ink-soft">
+                  <span className="shrink-0 rounded-full bg-[#f7f8f5] px-2.5 py-1 text-[10px] font-semibold text-[#737873]">
                     Full hiring
                   </span>
                 </span>
-                <span className="mt-2.5 text-[13px] leading-6 text-ink-muted">
+                <span className="mt-2.5 text-[13px] leading-6 text-[#737873]">
                   Post a role, review applicants, send an offer, and manage the hire in one dashboard.
                 </span>
                 <span className="mt-3 flex flex-wrap gap-1.5">
                   {['Post a role', 'Review applicants', 'One dashboard'].map(item => (
                     <span
                       key={item}
-                      className="rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-soft"
+                      className="rounded-md border border-[#e7e9e4] bg-[#f7f8f5] px-2 py-1 text-[11px] font-medium text-[#737873]"
                     >
                       {item}
                     </span>
                   ))}
                 </span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#4d7c0f]">
                   Start hiring
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -460,35 +443,35 @@ export default function Home() {
                 id="quickhire"
                 type="button"
                 onClick={() => nav('/quick-hire')}
-                className="group flex scroll-mt-24 flex-col items-start rounded-xl border border-[#d9f99d] border-t-2 border-t-accent bg-tone-brand p-6 text-left shadow-sm transition-colors duration-150 hover:bg-white"
+                className="group flex scroll-mt-24 flex-col items-start rounded-xl border border-[#d9f99d] border-t-2 border-t-[#4d7c0f] bg-[#f7fee7] p-6 text-left shadow-sm transition-colors hover:bg-white"
               >
                 <span className="flex w-full items-start justify-between gap-3">
                   <span>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-brand">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4d7c0f]">
                       QuickHire
                     </span>
-                    <span className="mt-1 block text-xl font-semibold tracking-[-0.02em] text-ink">
+                    <span className="mt-1 block text-xl font-semibold tracking-[-0.02em] text-[#171917]">
                       For one-off jobs
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-brand">
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#4d7c0f]">
                     No account
                   </span>
                 </span>
-                <span className="mt-2.5 text-[13px] leading-6 text-ink-soft">
+                <span className="mt-2.5 text-[13px] leading-6 text-[#333733]">
                   Post a shift in minutes. No sign-up, no long setup.
                 </span>
                 <span className="mt-3 flex flex-wrap gap-1.5">
                   {['One-off shift', 'Casual', 'Part-time'].map(item => (
                     <span
                       key={item}
-                      className="rounded-md border border-[#d9f99d] bg-white px-2 py-1 text-[11px] font-medium text-brand"
+                      className="rounded-md border border-[#d9f99d] bg-white px-2 py-1 text-[11px] font-medium text-[#4d7c0f]"
                     >
                       {item}
                     </span>
                   ))}
                 </span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#4d7c0f]">
                   Post a quick job
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -497,7 +480,6 @@ export default function Home() {
               </button>
             </div>
           </aside>
-          </div>
         </section>
 
         {/* Live roles: real jobs from the public board. */}
