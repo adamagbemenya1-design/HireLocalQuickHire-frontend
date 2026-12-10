@@ -393,7 +393,7 @@ h3,
 .neu-primary:focus-visible,
 .neu-chip:focus-visible,
 .brand-lockup:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
