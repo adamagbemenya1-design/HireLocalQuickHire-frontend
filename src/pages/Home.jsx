@@ -303,36 +303,50 @@ export default function Home() {
         <section className="relative isolate overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] sm:inset-0 sm:h-auto"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[520px] sm:block sm:inset-0 sm:h-auto"
           >
             <img
               src="/hero-team.webp"
               alt=""
-              className="h-full w-full object-cover object-[50%_18%] saturate-[1.28] contrast-[1.08] sm:object-[62%_28%]"
+              className="h-full w-full object-cover object-[85%_20%] saturate-[1.32] contrast-[1.08] sm:object-[62%_28%]"
             />
-            <div className="absolute inset-0 bg-[#d9ec9f]/35 sm:bg-[#d9ec9f]/0" />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#d9ec9f]/35 via-[#e3f0b8]/10 to-transparent" />
+            <div className="absolute inset-0 bg-transparent sm:bg-[#d9ec9f]/0" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#b8dd7a]/80 from-30% via-[#b8dd7a]/60 via-55% to-transparent sm:bg-gradient-to-br sm:from-[#d9ec9f]/35 sm:via-[#e3f0b8]/10 sm:to-transparent" />
             <div className="absolute inset-0 hidden bg-gradient-to-r from-[#d9ec9f] from-20% via-[#e3f0b8]/60 via-50% to-[#e3f0b8]/0 sm:block" />
             <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#f7fee7] to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white via-white/80 to-transparent sm:h-1/2 sm:via-white/85" />
+            <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white/85 to-transparent sm:hidden" />
           </div>
 
           <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
-          <div className="max-w-3xl">
-            <h1 className="max-w-2xl text-[2.85rem] font-semibold leading-[1.02] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.35rem]">
+          <div className="relative flex min-h-[620px] max-w-full flex-col rounded-xl p-4 backdrop-blur-xl sm:min-h-0 sm:max-w-3xl sm:block sm:rounded-none sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+            <div className="absolute inset-0 -z-10 overflow-hidden rounded-xl sm:hidden">
+              <img
+                src="/hero-team.webp"
+                alt=""
+                className="h-full w-full object-cover object-right saturate-[1.32] contrast-[1.08]"
+              />
+              <div className="absolute inset-0 bg-[#b8dd7a]/40" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#b8dd7a]/80 via-[#b8dd7a]/40 to-transparent" />
+              <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white/85 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent" />
+            </div>
+            <h1 className="max-w-2xl text-2xl font-semibold leading-[1.02] tracking-[-0.045em] text-white drop-shadow-md sm:text-ink sm:text-6xl lg:text-[4.35rem]">
               Local people.
               <br />
               <span className="text-brand">Quick hires.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-ink-soft sm:text-base">
+            <div className="mt-auto inline-block rounded-lg border border-white/20 bg-white/10 p-2 backdrop-blur-md sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+            <p className="max-w-xl text-sm leading-6 text-white drop-shadow-md sm:text-ink-soft sm:text-base">
               QuickHire connects neighbourhood businesses with people ready to work.
               Post a role, find someone nearby, and get started today.
             </p>
+            </div>
 
             <form
               onSubmit={searchJobs}
-              className="mt-7 flex flex-col gap-2 rounded-xl border border-line bg-white p-2 shadow-sm transition-colors duration-150 focus-within:border-brand/40 sm:flex-row sm:items-center"
+              className="mt-5 flex flex-col gap-2 rounded-xl border border-line bg-white p-1.5 shadow-sm transition-colors duration-150 focus-within:border-brand/40 sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2">
                 <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-ink-faint" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -802,7 +816,7 @@ export default function Home() {
         </div>
       )}
 
-      <footer className="border-t border-[#243b2b] bg-[#14261a]">
+      <footer className="border-t-2 border-[#2a4231] bg-[#0d1f12]">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
           <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
@@ -810,6 +824,7 @@ export default function Home() {
               <p className="mt-3 max-w-xs text-[12px] leading-5 text-[#b7c7b4]">
                 Local people. Quick hires.
               </p>
+              <div className="mt-2 h-px w-16 bg-[#2a4231]" />
             </div>
 
             <div className="hidden sm:block">
@@ -869,7 +884,7 @@ export default function Home() {
             <Link to="/support" className="hover:text-accent">Safety</Link>
           </div>
 
-          <div className="mt-6 flex flex-col gap-2 border-t border-[#2a4231] pt-4 text-[11px] text-[#9fb29c] sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
+          <div className="mt-6 flex flex-row items-center justify-between gap-2 border-t border-[#2a4231] pt-4 text-[11px] text-[#9fb29c] sm:mt-10 sm:pt-5">
             <span>© {new Date().getFullYear()} QuickHire.</span>
             <span>Built for local work.</span>
           </div>
