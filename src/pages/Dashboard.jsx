@@ -402,9 +402,11 @@ export default function Dashboard() {
               </svg>
             </Link>
             <Link to="/profile" className="neu-btn w-full rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
               Business profile
             </Link>
             <button onClick={logout} className="neu-btn w-full rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Log out
             </button>
           </div>
@@ -419,9 +421,11 @@ export default function Dashboard() {
             </div>
             <div className="ml-auto flex shrink-0 gap-1.5">
               <Link to="/workers" className="neu-btn neu-btn-sm rounded-lg">
+                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M13 7a3 3 0 11-6 0 3 3 0 016 0zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
                 Workers
               </Link>
               <button onClick={logout} className="neu-btn neu-btn-sm rounded-lg">
+                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 Log out
               </button>
             </div>
