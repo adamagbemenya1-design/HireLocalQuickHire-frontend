@@ -90,6 +90,7 @@ export function JobCard({ job, action }) {
       <div className="mt-auto pt-4">
         {action || (
           <Link to={`/jobs/${job.id}`} className="neu-btn neu-btn-sm w-full rounded-xl">
+            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
             View &amp; apply
           </Link>
         )}
@@ -154,6 +155,7 @@ export function WorkerCard({ worker }) {
 
       <div className="mt-auto w-full pt-4">
         <Link to={`/workers/${worker.id}`} className="neu-btn neu-btn-sm w-full rounded-xl">
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
           View profile
         </Link>
       </div>

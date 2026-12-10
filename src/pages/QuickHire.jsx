@@ -92,7 +92,10 @@ export default function QuickHire() {
       <header className="glass-bar sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Brand size="md" />
-          <Link to="/" className="neu-btn neu-btn-sm rounded-xl">Home</Link>
+          <Link to="/" className="neu-btn neu-btn-sm rounded-xl">
+            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" strokeLinejoin="round" /><path d="M8 18v-5h4v5" strokeLinejoin="round" /></svg>
+            Home
+          </Link>
         </div>
       </header>
 
@@ -118,6 +121,7 @@ export default function QuickHire() {
                 onClick={() => setExpanded(true)}
                 className="neu-primary shrink-0"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 4v12M4 10h12" strokeLinecap="round" /></svg>
                 Start a quick post
               </button>
             </div>
@@ -130,6 +134,7 @@ export default function QuickHire() {
                   onClick={() => setExpanded(false)}
                   className="neu-btn neu-btn-xs rounded-lg"
                 >
+                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
                   Cancel
                 </button>
               </div>

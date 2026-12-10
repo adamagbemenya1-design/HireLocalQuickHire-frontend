@@ -247,9 +247,11 @@ export default function FindWork() {
               Job seeker
             </span>
             <Link to="/profile" className="neu-btn neu-btn-sm rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
               My profile
             </Link>
             <button onClick={logout} className="neu-btn neu-btn-sm rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Log out
             </button>
           </div>
@@ -267,6 +269,7 @@ export default function FindWork() {
             </div>
             <div className="flex shrink-0 gap-2">
               <Link to="/profile" className="neu-primary rounded-xl px-4 py-2 text-sm font-semibold">
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4 17a6 6 0 0112 0" strokeLinecap="round" /></svg>
                 Finish my profile
               </Link>
               <button
@@ -359,6 +362,7 @@ export default function FindWork() {
                         disabled={busyId === o.id}
                         className="neu-primary flex-1 rounded-xl sm:flex-none"
                       >
+                        <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10l4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         {busyId === o.id ? 'Sending…' : 'Accept offer'}
                       </button>
                       <button
@@ -366,6 +370,7 @@ export default function FindWork() {
                         disabled={busyId === o.id}
                         className="neu-btn flex-1 rounded-xl sm:flex-none"
                       >
+                        <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
                         Decline
                       </button>
                     </div>
@@ -435,6 +440,7 @@ export default function FindWork() {
                           Applied
                         </span>
                         <Link to={`/jobs/${job.id}`} className="neu-btn neu-btn-sm rounded-xl">
+                          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
                           View
                         </Link>
                       </div>
@@ -461,6 +467,7 @@ export default function FindWork() {
                 disabled={moreJobs}
                 className="neu-btn rounded-xl"
               >
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 4v12M4 10h12" strokeLinecap="round" /></svg>
                 {moreJobs ? 'Loading…' : 'Show more jobs'}
               </button>
             </div>
@@ -507,6 +514,7 @@ export default function FindWork() {
                     {STATUS_LABELS[a.status] || a.status}
                   </span>
                   <Link to={`/jobs/${a.job_id}`} className="neu-btn neu-btn-xs rounded-lg">
+                    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
                     View role
                   </Link>
                 </div>
@@ -610,6 +618,7 @@ export default function FindWork() {
               disabled={busyId === target.id}
               className="neu-primary neu-primary-lg mt-5 w-full rounded-xl"
             >
+              <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 10h14M10 3l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {busyId === target.id ? 'Sending…' : 'Send application'}
             </button>
             <button type="button" onClick={() => setTarget(null)} className="neu-btn mt-2 w-full rounded-xl">

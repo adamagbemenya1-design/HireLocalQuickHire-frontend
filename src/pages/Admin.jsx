@@ -94,6 +94,7 @@ export default function Admin() {
           <div className="flex items-center gap-2">
             <span className="hidden text-[11px] font-medium text-ink-muted sm:block">{me?.email}</span>
             <button onClick={logout} className="neu-btn neu-btn-sm rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Log out
             </button>
           </div>
@@ -176,6 +177,7 @@ function Overview({ stats, onRefresh }) {
       </div>
 
       <button onClick={onRefresh} className="neu-btn mt-4 rounded-xl">
+        <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10a6 6 0 0110.5-4L16 7.5M16 4v3.5h-3.5M16 10a6 6 0 01-10.5 4L4 12.5M4 16v-3.5h3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Refresh numbers
       </button>
     </>
@@ -276,6 +278,7 @@ function Users({ onError, onFlash, onRefresh }) {
           onChange={e => setQ(e.target.value)}
         />
         <button type="submit" className="neu-primary rounded-xl">
+          <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" strokeLinecap="round" /></svg>
           Search
         </button>
       </form>
@@ -427,6 +430,7 @@ function Jobs({ onError, onFlash }) {
           onChange={e => setQ(e.target.value)}
         />
         <button type="submit" className="neu-primary rounded-xl">
+          <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" strokeLinecap="round" /></svg>
           Search
         </button>
       </form>
@@ -467,6 +471,7 @@ function Jobs({ onError, onFlash }) {
 
                 <div className="flex flex-wrap gap-1.5">
                   <Link to={`/jobs/${job.id}`} className="neu-btn neu-btn-xs rounded-lg">
+                    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
                     View
                   </Link>
                   {job.moderation === 'removed' ? (
@@ -475,6 +480,7 @@ function Jobs({ onError, onFlash }) {
                       disabled={busy === job.id}
                       className="neu-primary neu-btn-xs rounded-lg"
                     >
+                      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10a6 6 0 0110.5-4L16 7.5M16 4v3.5h-3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                       Restore
                     </button>
                   ) : (
@@ -483,6 +489,7 @@ function Jobs({ onError, onFlash }) {
                       disabled={busy === job.id}
                       className="neu-btn neu-btn-xs rounded-lg text-danger"
                     >
+                      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
                       Take down
                     </button>
                   )}
@@ -612,6 +619,7 @@ function Reports({ onError, onFlash, onRefresh }) {
                 <div className="flex flex-wrap gap-1.5">
                   {report.target?.kind === 'job' && (
                     <Link to={`/jobs/${report.target_id}`} className="neu-btn neu-btn-xs rounded-lg">
+                      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="10" cy="10" r="2.5" /></svg>
                       Open job
                     </Link>
                   )}
@@ -622,6 +630,7 @@ function Reports({ onError, onFlash, onRefresh }) {
                         disabled={busy === report.id}
                         className="neu-primary neu-btn-xs rounded-lg"
                       >
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10l4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         Resolve
                       </button>
                       <button
@@ -629,6 +638,7 @@ function Reports({ onError, onFlash, onRefresh }) {
                         disabled={busy === report.id}
                         className="neu-btn neu-btn-xs rounded-lg"
                       >
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
                         Dismiss
                       </button>
                     </>

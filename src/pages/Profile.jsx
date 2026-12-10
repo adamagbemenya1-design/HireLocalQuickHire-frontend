@@ -159,9 +159,11 @@ export default function Profile() {
           <Brand size="md" />
           <div className="flex items-center gap-2">
             <Link to={otherPage} className="neu-btn neu-btn-sm rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" strokeLinejoin="round" /><path d="M8 18v-5h4v5" strokeLinejoin="round" /></svg>
               {seeker ? 'Find work' : 'Dashboard'}
             </Link>
             <button onClick={logout} className="neu-btn neu-btn-sm rounded-xl">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Log out
             </button>
           </div>
@@ -206,6 +208,7 @@ export default function Profile() {
                   disabled={uploading}
                   className="neu-btn neu-btn-sm rounded-xl"
                 >
+                  <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 14l4-4 3 3 4-5 3 3" strokeLinecap="round" strokeLinejoin="round" /><rect x="2" y="3" width="16" height="14" rx="2" /></svg>
                   {uploading ? 'Uploading…' : 'Choose photo'}
                 </button>
                 <input
@@ -326,6 +329,7 @@ export default function Profile() {
           {note && <p className="neu-inset rounded-xl px-3 py-2 text-sm font-medium text-brand">{note}</p>}
 
           <button type="submit" disabled={saving} className="neu-primary rounded-xl">
+            <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10l4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {saving ? 'Saving…' : 'Save profile'}
           </button>
         </form>
@@ -354,6 +358,7 @@ export default function Profile() {
                 required
               />
               <button type="submit" disabled={claiming} className="neu-primary rounded-xl">
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 10l4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {claiming ? 'Saving…' : 'Claim account'}
               </button>
             </form>
