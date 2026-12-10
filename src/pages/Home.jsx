@@ -361,7 +361,7 @@ export default function Home() {
                   ))}
                 </div>
 
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="mt-8 hidden flex-wrap gap-3 lg:flex">
                   <button
                     type="button"
                     onClick={goFindWork}
@@ -385,6 +385,23 @@ export default function Home() {
                   alt="Skilled local workers"
                   className="h-full w-full object-cover"
                 />
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3 lg:hidden">
+                <button
+                  type="button"
+                  onClick={goFindWork}
+                  className="rounded-xl bg-[#4d7c0f] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3f6212]"
+                >
+                  Find Work
+                </button>
+                <button
+                  type="button"
+                  onClick={goHire}
+                  className="rounded-xl bg-[#4d7c0f] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3f6212]"
+                >
+                  Hire Someone
+                </button>
               </div>
             </div>
           </div>
