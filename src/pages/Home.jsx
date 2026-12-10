@@ -176,14 +176,14 @@ export default function Home() {
 
           <div className="relative z-50 flex items-center gap-2">
             {!me ? (
-              <button type="button" onClick={() => openAccount('login')} className="neu-btn h-10">
+              <button type="button" onClick={() => openAccount('login')} className="neu-btn h-10 border-0">
                 Log in
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => nav(accountPath)}
-                className="neu-btn h-10 max-w-[38vw] truncate"
+                className="neu-btn h-10 max-w-[38vw] truncate border-0"
                 title={accountLabel}
               >
                 {accountLabel}
@@ -196,7 +196,7 @@ export default function Home() {
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="neu-btn inline-flex h-10 items-center gap-2 px-3"
+              className="neu-btn inline-flex h-10 items-center gap-2 border-0 px-3"
             >
               <span className="hidden text-[13px] font-medium sm:inline">Menu</span>
               {menuOpen ? (
@@ -219,44 +219,40 @@ export default function Home() {
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute left-4 right-4 top-[calc(100%+0.5rem)] z-50 rounded-xl border border-line bg-white p-2 shadow-md sm:left-auto sm:right-8 sm:w-[340px]">
+            <div className="absolute left-4 right-4 top-[calc(100%+0.5rem)] z-50 rounded-xl bg-white p-2 shadow-md sm:left-auto sm:right-8 sm:w-[340px]">
               <nav id="site-menu" className="space-y-1">
               <div className="px-2 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
                 Browse
               </div>
               {!hideWork && (
-                <button
-                  type="button"
-                  onClick={goFindWork}
-                  className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
-                >
+                              <button
+                type="button"
+                onClick={goFindWork}
+                className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+              >
                   Find work
-                  <span className="text-[11px] text-ink-faint">Open roles</span>
                 </button>
               )}
               <Link
                 to="/workers"
                 onClick={() => setMenuOpen(false)}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+                className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
                 Find workers
-                <span className="text-[11px] text-ink-faint">Browse profiles</span>
               </Link>
               <a
                 href="#quickhire"
                 onClick={() => setMenuOpen(false)}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+                className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
                 QuickHire
-                <span className="text-[11px] text-ink-faint">One-off jobs</span>
               </a>
               <a
                 href="#how-it-works"
                 onClick={() => setMenuOpen(false)}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+                className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
               >
                 How it works
-                <span className="text-[11px] text-ink-faint">Three steps</span>
               </a>
 
               <div className="my-2 h-px bg-line" />
@@ -268,17 +264,13 @@ export default function Home() {
                     className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-semibold text-ink hover:bg-surface"
                   >
                     Post a job
-                    <span className="text-[11px] font-medium text-brand">Hire local</span>
-                  </button>
+                                        </button>
                 </>
               ) : (
                 <>
-                  <div className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5">
+                  <div className="flex items-center rounded-lg px-2 py-2.5">
                     <span className="truncate text-sm font-semibold text-ink">
                       {me.full_name || me.name || me.business_name || me.email}
-                    </span>
-                    <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[10px] font-medium text-ink-muted">
-                      {isSeeker(me) ? 'Job seeker' : me.role === 'admin' ? 'Admin' : 'Employer'}
                     </span>
                   </div>
                   <button
@@ -287,18 +279,16 @@ export default function Home() {
                       setMenuOpen(false)
                       nav(accountPath)
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
+                    className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface"
                   >
                     {accountLabel}
-                    <span className="text-[11px] text-ink-faint">Your account</span>
                   </button>
                   <button
                     type="button"
                     onClick={logout}
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface hover:text-danger"
+                    className="flex w-full items-center rounded-lg px-2 py-2.5 text-left text-sm font-medium text-ink-soft hover:bg-surface hover:text-danger"
                   >
                     Log out
-                    <span className="truncate text-[11px] text-ink-faint">{me.email}</span>
                   </button>
                 </>
               )}
@@ -310,7 +300,24 @@ export default function Home() {
 
       <main>
         {/* Hero: the promise, the search, and a live slice of the board. */}
-        <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+        <section className="relative isolate overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] sm:inset-0 sm:h-auto"
+          >
+            <img
+              src="/hero-team.webp"
+              alt=""
+              className="h-full w-full object-cover object-[50%_18%] saturate-[1.28] contrast-[1.08] sm:object-[62%_28%]"
+            />
+            <div className="absolute inset-0 bg-[#d9ec9f]/35 sm:bg-[#d9ec9f]/0" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#d9ec9f]/35 via-[#e3f0b8]/10 to-transparent" />
+            <div className="absolute inset-0 hidden bg-gradient-to-r from-[#d9ec9f] from-20% via-[#e3f0b8]/60 via-50% to-[#e3f0b8]/0 sm:block" />
+            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#f7fee7] to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white via-white/80 to-transparent sm:h-1/2 sm:via-white/85" />
+          </div>
+
+          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
           <div className="max-w-3xl">
             <h1 className="max-w-2xl text-[2.85rem] font-semibold leading-[1.02] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.35rem]">
               Local people.
@@ -318,8 +325,8 @@ export default function Home() {
               <span className="text-brand">Quick hires.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-ink-muted sm:text-base">
-              HireLocal QuickHire connects neighbourhood businesses with people ready to work.
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-ink-soft sm:text-base">
+              QuickHire connects neighbourhood businesses with people ready to work.
               Post a role, find someone nearby, and get started today.
             </p>
 
@@ -404,7 +411,7 @@ export default function Home() {
                 <span className="flex w-full items-start justify-between gap-3">
                   <span>
                     <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                      HireLocal
+                      Hiring
                     </span>
                     <span className="mt-1 block text-xl font-semibold tracking-[-0.02em] text-ink">
                       For regular roles
@@ -476,10 +483,11 @@ export default function Home() {
               </button>
             </div>
           </aside>
+          </div>
         </section>
 
         {/* Live roles: real jobs from the public board. */}
-        <section className="border-y border-line bg-surface">
+        <section className="mx-auto my-4 w-[calc(100%-2rem)] max-w-7xl rounded-xl border border-line bg-surface sm:w-[calc(100%-4rem)]">
           <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -526,7 +534,10 @@ export default function Home() {
         </section>
 
         {/* How it works: short, scannable, and close to the paths above. */}
-        <section id="how-it-works" className="border-y border-line bg-surface">
+        <section
+          id="how-it-works"
+          className="mx-auto my-4 w-[calc(100%-2rem)] max-w-7xl rounded-xl border border-line bg-surface sm:w-[calc(100%-4rem)]"
+        >
           <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -791,64 +802,75 @@ export default function Home() {
         </div>
       )}
 
-      <footer className="border-t border-line bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <footer className="border-t border-[#243b2b] bg-[#14261a]">
+        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-              <Brand size="md" />
-              <p className="mt-3 max-w-xs text-[12px] leading-5 text-ink-muted">
+              <Brand size="md" tone="light" />
+              <p className="mt-3 max-w-xs text-[12px] leading-5 text-[#b7c7b4]">
                 Local people. Quick hires.
               </p>
             </div>
 
-            <div>
-              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">For workers</h2>
-              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-ink-muted">
-                <button type="button" onClick={goFindWork} className="hover:text-ink">
+            <div className="hidden sm:block">
+              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8fa88b]">For workers</h2>
+              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-[#c9d6c6]">
+                <button type="button" onClick={goFindWork} className="hover:text-accent">
                   Find work
                 </button>
-                <Link to="/workers" className="hover:text-ink">
+                <Link to="/workers" className="hover:text-accent">
                   Browse workers
                 </Link>
-                <Link to="/profile" className="hover:text-ink">
+                <Link to="/profile" className="hover:text-accent">
                   My profile
                 </Link>
               </div>
             </div>
 
-            <div>
-              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">For businesses</h2>
-              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-ink-muted">
-                <button type="button" onClick={goHire} className="hover:text-ink">
+            <div className="hidden sm:block">
+              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8fa88b]">For businesses</h2>
+              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-[#c9d6c6]">
+                <button type="button" onClick={goHire} className="hover:text-accent">
                   Post a job
                 </button>
-                <Link to="/quick-hire" className="hover:text-ink">
+                <Link to="/quick-hire" className="hover:text-accent">
                   QuickHire
                 </Link>
-                <Link to="/workers" className="hover:text-ink">
+                <Link to="/workers" className="hover:text-accent">
                   Find workers
                 </Link>
               </div>
             </div>
 
-            <div>
-              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Company</h2>
-              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-ink-muted">
-                <a href="#how-it-works" className="hover:text-ink">
+            <div className="hidden sm:block">
+              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8fa88b]">Company</h2>
+              <div className="mt-3 flex flex-col items-start gap-2 text-[12px] text-[#c9d6c6]">
+                <a href="#how-it-works" className="hover:text-accent">
                   How it works
                 </a>
-                <Link to="/support" className="hover:text-ink">
+                <Link to="/support" className="hover:text-accent">
                   Help and support
                 </Link>
-                <Link to="/support" className="hover:text-ink">
+                <Link to="/support" className="hover:text-accent">
                   Safety
                 </Link>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 text-[11px] text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-            <span>© {new Date().getFullYear()} HireLocal QuickHire.</span>
+          <div className="sm:hidden mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[12px] text-[#c9d6c6]">
+            <a href="#how-it-works" className="hover:text-accent">How it works</a>
+            <Link to="/support" className="hover:text-accent">Help and support</Link>
+            <button type="button" onClick={goFindWork} className="hover:text-accent">Find work</button>
+            <Link to="/workers" className="hover:text-accent">Browse workers</Link>
+            <Link to="/profile" className="hover:text-accent">My profile</Link>
+            <button type="button" onClick={goHire} className="hover:text-accent">Post a job</button>
+            <Link to="/quick-hire" className="hover:text-accent">QuickHire</Link>
+            <Link to="/support" className="hover:text-accent">Safety</Link>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-2 border-t border-[#2a4231] pt-4 text-[11px] text-[#9fb29c] sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
+            <span>© {new Date().getFullYear()} QuickHire.</span>
             <span>Built for local work.</span>
           </div>
         </div>

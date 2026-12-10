@@ -34,7 +34,7 @@ export default function NotFound() {
 
           <div className="mt-6 flex flex-col gap-2">
             <Link to="/" className="neu-primary neu-primary-lg rounded-xl">
-              Go to HireLocal
+              Go to QuickHire
             </Link>
             <Link to="/workers" className="neu-btn rounded-xl">
               Browse workers

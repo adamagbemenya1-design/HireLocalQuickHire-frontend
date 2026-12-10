@@ -101,7 +101,7 @@ export default function AdminLogin() {
 
           <h1 className="mt-4 text-[19px] font-semibold tracking-tight text-ink">Admin sign in</h1>
           <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-            For HireLocal moderators. Accounts are created by the team, not through public sign-up.
+            For QuickHire moderators. Accounts are created by the team, not through public sign-up.
           </p>
 
           <form onSubmit={submit} className="mt-6 space-y-3.5">

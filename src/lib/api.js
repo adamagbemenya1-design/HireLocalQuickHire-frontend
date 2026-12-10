@@ -66,7 +66,7 @@ export async function api(path, opts = {}) {
        to check the connection; the reason stays in the developer console. */
     if (err instanceof TypeError) {
       if (DEV) console.warn('[api] connection failed:', err.message)
-      throw new Error('We could not reach HireLocal. Check your connection and try again.')
+      throw new Error('We could not reach QuickHire. Check your connection and try again.')
     }
 
     throw err

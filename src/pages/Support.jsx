@@ -10,7 +10,7 @@ import Brand from '../components/Brand.jsx'
 const SUPPORT_EMAIL = 'support.hirelocalquickhire@gmail.com'
 
 export default function Support() {
-  const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('HireLocal support')}`
+  const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('QuickHire support')}`
 
   return (
     <div className="min-h-screen">

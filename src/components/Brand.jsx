@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 /* The wordmark, in one place so every header carries the same brand:
-   "HireLocal QuickHire" in one font, with only a space between the words.
+   "QuickHire", with the first word in ink and the second in green.
    No icon, no dot, no divider.
 
    Rendered as a link by default; pass `to={null}` where the surrounding
@@ -9,24 +9,24 @@ import { Link } from 'react-router-dom'
 
 const SIZES = {
   sm: 'text-[15px]',
-  md: 'text-[14px] min-[360px]:text-[17px]',
+  md: 'text-[15px] min-[360px]:text-[19px]',
   lg: 'text-[19px]'
 }
 
-export default function Brand({ size = 'md', to = '/', className = '' }) {
+export default function Brand({ size = 'md', to = '/', className = '', tone = 'dark' }) {
   const classes = `brand-lockup ${SIZES[size] || SIZES.md} ${className}`.trim()
 
   const content = (
-    <span className="font-display font-semibold leading-none tracking-[-0.035em] text-ink">
-      HireLocal{' '}
-      <span className="rounded-[5px] bg-accent px-1.5 py-0.5 text-brand">QuickHire</span>
+    <span className="font-brand text-[1.08em] font-bold leading-none tracking-[-0.045em]">
+      <span className={tone === 'light' ? 'text-white' : 'text-ink'}>Quick</span>
+      <span className={tone === 'light' ? 'text-accent' : 'text-[#4d7c0f]'}>Hire</span>
     </span>
   )
 
   if (!to) return <span className={classes}>{content}</span>
 
   return (
-    <Link to={to} className={classes} aria-label="HireLocal QuickHire — home">
+    <Link to={to} className={classes} aria-label="QuickHire — home">
       {content}
     </Link>
   )

@@ -126,7 +126,7 @@ export default function JobPage() {
               {loadError || 'The role may have been removed, or the link is incomplete.'}
             </p>
             <Link to="/" className="neu-btn mt-6 rounded-xl">
-              Go to HireLocal
+              Go to QuickHire
             </Link>
           </div>
         </main>
@@ -204,7 +204,7 @@ export default function JobPage() {
             )}
 
             <p className="px-1 text-xs leading-relaxed text-ink-faint">
-              Your application goes directly to {job.business_name}. HireLocal does not charge candidates and does not
+              Your application goes directly to {job.business_name}. QuickHire does not charge candidates and does not
               share your details with anyone else.
             </p>
 
