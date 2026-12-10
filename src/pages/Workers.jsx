@@ -37,6 +37,9 @@ export default function Workers() {
   const [error, setError] = useState('')
   const [filters, setFilters] = useState({ skill: '', area: '', q: '' })
   const [applied, setApplied] = useState({ skill: '', area: '', q: '' })
+  /* thirty profiles at a time, with a way to ask for the next thirty */
+  const [paging, setPaging] = useState({ page: 1, total: 0, has_more: false })
+  const [more, setMore] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -49,7 +52,9 @@ export default function Workers() {
 
     api(`/public/workers${query ? `?${query}` : ''}`)
       .then(res => {
-        if (!cancelled) setWorkers(res.workers)
+        if (cancelled) return
+        setWorkers(res.workers)
+        setPaging({ page: res.page || 1, total: res.total || res.workers.length, has_more: Boolean(res.has_more) })
       })
       .catch(err => {
         if (!cancelled) {
@@ -67,6 +72,27 @@ export default function Workers() {
     e.preventDefault()
     setError('')
     setApplied(filters)
+  }
+
+  async function loadMore() {
+    if (!paging.has_more) return
+    setMore(true)
+    setError('')
+    try {
+      const params = new URLSearchParams()
+      Object.entries(applied).forEach(([key, value]) => {
+        if (value.trim()) params.set(key, value.trim())
+      })
+      params.set('page', String(paging.page + 1))
+
+      const res = await api(`/public/workers?${params.toString()}`)
+      setWorkers(prev => [...(prev || []), ...res.workers])
+      setPaging({ page: res.page, total: res.total, has_more: res.has_more })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setMore(false)
+    }
   }
 
   function clearAll() {
@@ -104,26 +130,35 @@ export default function Workers() {
 
         <form onSubmit={search} className="neu mt-6 rounded-2xl p-4 sm:p-5">
           <div className="grid gap-2.5 sm:grid-cols-3">
+            <label htmlFor="worker-skill" className="sr-only">
+              Skill
+            </label>
             <input
+              id="worker-skill"
               className="field rounded-xl"
               placeholder="Skill, e.g. carpenter"
               value={filters.skill}
               onChange={e => setFilters({ ...filters, skill: e.target.value })}
-              aria-label="Skill"
             />
+            <label htmlFor="worker-area" className="sr-only">
+              Area
+            </label>
             <input
+              id="worker-area"
               className="field rounded-xl"
               placeholder="Area, e.g. Osu"
               value={filters.area}
               onChange={e => setFilters({ ...filters, area: e.target.value })}
-              aria-label="Area"
             />
+            <label htmlFor="worker-keyword" className="sr-only">
+              Name or keyword
+            </label>
             <input
+              id="worker-keyword"
               className="field rounded-xl"
               placeholder="Name or keyword"
               value={filters.q}
               onChange={e => setFilters({ ...filters, q: e.target.value })}
-              aria-label="Keyword"
             />
           </div>
 
@@ -162,7 +197,11 @@ export default function Workers() {
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
               {filtered ? 'Matching workers' : 'Available now'}
             </h2>
-            {workers && <span className="text-[11px] font-semibold text-ink-faint">{workers.length}</span>}
+            {workers && (
+              <span className="text-[11px] font-semibold text-ink-faint">
+                {paging.total || workers.length}
+              </span>
+            )}
           </div>
 
           {workers === null ? (
@@ -190,6 +229,14 @@ export default function Workers() {
               {workers.map(worker => (
                 <WorkerCard key={worker.id} worker={worker} />
               ))}
+            </div>
+          )}
+
+          {paging.has_more && (
+            <div className="mt-4 text-center">
+              <button type="button" onClick={loadMore} disabled={more} className="neu-btn rounded-xl">
+                {more ? 'Loading…' : 'Show more workers'}
+              </button>
             </div>
           )}
         </section>

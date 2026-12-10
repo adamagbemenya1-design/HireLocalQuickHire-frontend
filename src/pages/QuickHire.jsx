@@ -125,32 +125,87 @@ export default function QuickHire() {
                 </button>
               </div>
               <div className="mb-1 text-sm font-semibold text-ink">About you</div>
+              {/* Every field has a real label bound to it with htmlFor/id. The
+                  placeholder is a hint, not a name: a screen reader used to
+                  read these inputs as "edit text" with nothing else. */}
               <div className="grid gap-3 sm:grid-cols-2">
-                <input className="field rounded-xl" placeholder="Your name" value={form.hirer_name} onChange={e => set('hirer_name', e.target.value)} required />
-                <input className="field rounded-xl" placeholder="Phone, e.g. 024 111 2233" value={form.hirer_phone} onChange={e => set('hirer_phone', e.target.value)} inputMode="tel" required />
+                <div>
+                  <label htmlFor="quick-name" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Your name
+                  </label>
+                  <input id="quick-name" className="field rounded-xl" placeholder="e.g. Ama Owusu" value={form.hirer_name} onChange={e => set('hirer_name', e.target.value)} required />
+                </div>
+                <div>
+                  <label htmlFor="quick-phone" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Phone number
+                  </label>
+                  <input id="quick-phone" className="field rounded-xl" placeholder="e.g. 024 111 2233" value={form.hirer_phone} onChange={e => set('hirer_phone', e.target.value)} inputMode="tel" required />
+                </div>
               </div>
 
               <div className="mt-2 mb-1 text-sm font-semibold text-ink">The job</div>
-              <input className="field rounded-xl" placeholder="Job title, e.g. Fix a leaking tap" value={form.title} onChange={e => set('title', e.target.value)} required />
-              <select className="field rounded-xl" value={form.category} onChange={e => set('category', e.target.value)} aria-label="Category">
-                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <input className="field rounded-xl" placeholder="Location (e.g. Osu, Accra)" value={form.location} onChange={e => set('location', e.target.value)} />
-              <div className="grid grid-cols-2 gap-3">
-                <select className="field rounded-xl" value={form.job_type} onChange={e => set('job_type', e.target.value)} aria-label="Job type">
-                  {QUICK_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
-                <input className="field rounded-xl" placeholder="Pay, e.g. GHS 200 for the job" value={form.pay} onChange={e => set('pay', e.target.value)} />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <input className="field rounded-xl" placeholder="Day, e.g. Saturday" value={form.start_date} onChange={e => set('start_date', e.target.value)} />
-                <input className="field rounded-xl" placeholder="Shift, e.g. 9am – 4pm" value={form.shift} onChange={e => set('shift', e.target.value)} />
+              <div>
+                <label htmlFor="quick-title" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                  Job title
+                </label>
+                <input id="quick-title" className="field rounded-xl" placeholder="e.g. Fix a leaking tap" value={form.title} onChange={e => set('title', e.target.value)} required />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-ink-muted">People needed</label>
-                <input type="number" min="1" max="100" className="field rounded-xl" value={form.headcount} onChange={e => set('headcount', Number(e.target.value) || 1)} />
+                <label htmlFor="quick-category" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                  Category
+                </label>
+                <select id="quick-category" className="field rounded-xl" value={form.category} onChange={e => set('category', e.target.value)}>
+                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
               </div>
-              <textarea className="field rounded-xl" rows="3" placeholder="What does the job involve?" value={form.description} onChange={e => set('description', e.target.value)} />
+              <div>
+                <label htmlFor="quick-location" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                  Location
+                </label>
+                <input id="quick-location" className="field rounded-xl" placeholder="e.g. Osu, Accra" value={form.location} onChange={e => set('location', e.target.value)} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="quick-type" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Job type
+                  </label>
+                  <select id="quick-type" className="field rounded-xl" value={form.job_type} onChange={e => set('job_type', e.target.value)}>
+                    {QUICK_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="quick-pay" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Pay
+                  </label>
+                  <input id="quick-pay" className="field rounded-xl" placeholder="e.g. GHS 200 for the job" value={form.pay} onChange={e => set('pay', e.target.value)} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="quick-day" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Day
+                  </label>
+                  <input id="quick-day" className="field rounded-xl" placeholder="e.g. Saturday" value={form.start_date} onChange={e => set('start_date', e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="quick-shift" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                    Shift
+                  </label>
+                  <input id="quick-shift" className="field rounded-xl" placeholder="e.g. 9am – 4pm" value={form.shift} onChange={e => set('shift', e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="quick-headcount" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                  People needed
+                </label>
+                <input id="quick-headcount" type="number" min="1" max="100" className="field rounded-xl" value={form.headcount} onChange={e => set('headcount', Number(e.target.value) || 1)} />
+              </div>
+              <div>
+                <label htmlFor="quick-description" className="mb-1 block text-[11px] font-medium text-ink-muted">
+                  What the job involves
+                </label>
+                <textarea id="quick-description" className="field rounded-xl" rows="3" placeholder="e.g. Bring tools, the tap is in the kitchen." value={form.description} onChange={e => set('description', e.target.value)} />
+              </div>
 
               {error && <p className="neu-inset rounded-xl px-3 py-2 text-sm font-medium text-danger">{error}</p>}
               {note && <p className="neu-inset rounded-xl px-3 py-2 text-sm font-medium text-brand">{note}</p>}

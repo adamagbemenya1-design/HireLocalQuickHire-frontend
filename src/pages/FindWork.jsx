@@ -18,6 +18,9 @@ export default function FindWork() {
   const [apps, setApps] = useState([])
   const [offers, setOffers] = useState([])
   const [loading, setLoading] = useState(true)
+  /* open roles arrive twenty-four at a time */
+  const [jobPaging, setJobPaging] = useState({ page: 1, total: 0, has_more: false })
+  const [moreJobs, setMoreJobs] = useState(false)
   const [busyId, setBusyId] = useState(null)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -29,30 +32,48 @@ export default function FindWork() {
      once if the account does not have one yet */
   const [phone, setPhone] = useState(() => localStorage.getItem('hl_phone') || '')
   const [phoneError, setPhoneError] = useState('')
+  /* the profile prompt stays until the details are in, or until the person
+     puts it away for this visit */
+  const [promptHidden, setPromptHidden] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     async function load() {
       try {
-        const me = await api('/auth/me')
-        if (!isSeeker(me.user)) {
+        /* A visitor who is not signed in still gets the open roles: the board
+           is public. Before, the failed account call sent them home, so the
+           jobs that were seeded for them were never on screen. */
+        let me = null
+        try {
+          me = await api('/auth/me')
+        } catch {
+          me = null
+        }
+
+        if (me && !isSeeker(me.user)) {
           nav('/dashboard')
           return
         }
+
         if (cancelled) return
-        setUser(me.user)
-        setPhone(prev => prev || me.user.phone || '')
+        if (me) {
+          setUser(me.user)
+          setPhone(prev => prev || me.user.phone || '')
+        }
+
         const [j, a, o] = await Promise.all([
           api('/public/jobs'),
-          api('/my/applications'),
-          api('/my/offers')
+          me ? api('/my/applications') : null,
+          me ? api('/my/offers') : null
         ])
         if (cancelled) return
         setJobs(j.jobs)
-        setApps(a.applications)
-        setOffers(o.offers)
-      } catch {
-        nav('/')
+        setJobPaging({ page: j.page || 1, total: j.total || j.jobs.length, has_more: Boolean(j.has_more) })
+        setApps(a ? a.applications : [])
+        setOffers(o ? o.offers : [])
+      } catch (err) {
+        /* An empty board beats a silent trip to the home page. */
+        if (!cancelled) setError(err.message)
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -62,6 +83,21 @@ export default function FindWork() {
       cancelled = true
     }
   }, [nav])
+
+  async function loadMoreJobs() {
+    if (!jobPaging.has_more) return
+    setMoreJobs(true)
+    setError('')
+    try {
+      const res = await api(`/public/jobs?page=${jobPaging.page + 1}`)
+      setJobs(prev => [...prev, ...res.jobs])
+      setJobPaging({ page: res.page, total: res.total, has_more: res.has_more })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setMoreJobs(false)
+    }
+  }
 
   async function logout() {
     await api('/auth/logout', { method: 'POST' }).catch(() => {})
@@ -78,6 +114,10 @@ export default function FindWork() {
     setError('')
     setPlaceError('')
     setPhoneError('')
+    /* Fill the box from the profile, so a worker who saved an area and a
+       number really does apply in one tap instead of retyping them. */
+    if (!place.trim() && user?.area) setPlace(user.area)
+    if (!phone.trim() && user?.phone) setPhone(user.phone)
     setTarget(job)
   }
 
@@ -166,6 +206,17 @@ export default function FindWork() {
   const waiting = offers.filter(o => o.status === 'offer_sent')
   const hiredCount = apps.filter(a => a.status === 'hired' || a.status === 'completed').length
 
+  /* A new worker can reach this page with an empty profile. Name what is
+     missing, because an empty profile sits on the board with nothing for a
+     business to read. */
+  const missing = []
+  if (user && !user.area) missing.push('the area you live in')
+  if (user && (user.skills || []).length === 0) missing.push('the work you can do')
+  if (user && !user.avatar_url) missing.push('a photo')
+  const showPrompt = missing.length > 0 && !promptHidden
+  const missingText =
+    missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]
+
   return (
     <div className="min-h-screen">
       <header className="glass-bar sticky top-0 z-20">
@@ -186,6 +237,27 @@ export default function FindWork() {
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+        {showPrompt && (
+          <section className="neu rise mb-6 flex flex-col gap-3 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-ink">Finish your profile</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                Businesses read your profile before they offer work. Add {missingText} so they can find you.
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <Link to="/profile" className="neu-primary rounded-xl px-4 py-2 text-sm font-semibold">
+                Finish my profile
+              </Link>
+              <button
+                onClick={() => setPromptHidden(true)}
+                className="neu-btn rounded-xl px-4 py-2 text-sm font-semibold"
+              >
+                Not now
+              </button>
+            </div>
+          </section>
+        )}
         <div className="rise flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">Shifts near you</h1>
@@ -287,7 +359,9 @@ export default function FindWork() {
         <section className="mt-8">
           <div className="mb-4 flex items-center justify-between px-1">
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Shifts open now</h2>
-            <span className="text-[11px] font-semibold text-ink-faint">{jobs.length}</span>
+            <span className="text-[11px] font-semibold text-ink-faint">
+              {jobPaging.total || jobs.length}
+            </span>
           </div>
 
           {jobs.length === 0 ? (
@@ -325,6 +399,19 @@ export default function FindWork() {
                   }
                 />
               ))}
+            </div>
+          )}
+
+          {jobPaging.has_more && (
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={loadMoreJobs}
+                disabled={moreJobs}
+                className="neu-btn rounded-xl"
+              >
+                {moreJobs ? 'Loading…' : 'Show more jobs'}
+              </button>
             </div>
           )}
         </section>
@@ -416,8 +503,11 @@ export default function FindWork() {
                 the number is saved on the account for next time */}
             {!user?.phone && (
               <div className="mt-5">
-                <label className="mb-2 block text-sm font-medium text-ink-soft">Phone number</label>
+                <label htmlFor="findwork-phone" className="mb-2 block text-sm font-medium text-ink-soft">
+                  Phone number
+                </label>
                 <input
+                  id="findwork-phone"
                   className="field rounded-xl"
                   value={phone}
                   onChange={e => {
@@ -435,8 +525,11 @@ export default function FindWork() {
             )}
 
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Where do you live?</label>
+              <label htmlFor="findwork-place" className="mb-2 block text-sm font-medium text-ink-soft">
+                Where do you live?
+              </label>
               <input
+                id="findwork-place"
                 autoFocus
                 className="field rounded-xl"
                 value={place}

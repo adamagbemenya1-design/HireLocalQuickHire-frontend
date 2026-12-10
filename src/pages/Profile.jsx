@@ -218,10 +218,11 @@ export default function Profile() {
 
         <form onSubmit={save} className="neu mt-4 space-y-4 rounded-2xl p-5 sm:p-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink-soft">
+            <label htmlFor="profile-name" className="mb-2 block text-sm font-medium text-ink-soft">
               {seeker ? 'Full name' : 'Business name'}
             </label>
             <input
+              id="profile-name"
               className="field rounded-xl"
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
@@ -231,8 +232,11 @@ export default function Profile() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Phone number</label>
+              <label htmlFor="profile-phone" className="mb-2 block text-sm font-medium text-ink-soft">
+                Phone number
+              </label>
               <input
+                id="profile-phone"
                 className="field rounded-xl"
                 value={form.phone}
                 onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -241,8 +245,11 @@ export default function Profile() {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Area</label>
+              <label htmlFor="profile-area" className="mb-2 block text-sm font-medium text-ink-soft">
+                Area
+              </label>
               <input
+                id="profile-area"
                 className="field rounded-xl"
                 value={form.area}
                 onChange={e => setForm({ ...form, area: e.target.value })}
@@ -254,8 +261,11 @@ export default function Profile() {
           {seeker && (
             <>
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">Skills</label>
+                <label htmlFor="profile-skills" className="mb-2 block text-sm font-medium text-ink-soft">
+                  Skills
+                </label>
                 <input
+                  id="profile-skills"
                   className="field rounded-xl"
                   value={form.skills}
                   onChange={e => setForm({ ...form, skills: e.target.value })}
@@ -291,10 +301,11 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">
+                <label htmlFor="profile-bio" className="mb-2 block text-sm font-medium text-ink-soft">
                   About you <span className="font-normal text-ink-faint">optional</span>
                 </label>
                 <textarea
+                  id="profile-bio"
                   className="field rounded-xl"
                   rows="4"
                   maxLength="500"
@@ -347,7 +358,7 @@ export default function Profile() {
 
         {seeker && (
           <p className="mt-4 px-1 text-xs leading-relaxed text-ink-faint">
-            Want to be found? Adding at least one skill and your area puts you on the{' '}
+            Want to be found? Your area, a skill and a photo help businesses pick you on the{' '}
             <Link to="/workers" className="font-semibold text-brand hover:underline">
               find a worker
             </Link>{' '}

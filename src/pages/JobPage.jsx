@@ -295,8 +295,11 @@ export default function JobPage() {
 
                 <form onSubmit={submit} className="mt-5 space-y-3.5">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">Full name</label>
+                    <label htmlFor="apply-name" className="mb-2 block text-sm font-medium text-ink-soft">
+                      Full name
+                    </label>
                     <input
+                      id="apply-name"
                       className="field rounded-xl"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
@@ -305,8 +308,11 @@ export default function JobPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">Phone number</label>
+                    <label htmlFor="apply-phone" className="mb-2 block text-sm font-medium text-ink-soft">
+                      Phone number
+                    </label>
                     <input
+                      id="apply-phone"
                       className="field rounded-xl"
                       value={form.phone}
                       onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -316,8 +322,11 @@ export default function JobPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">Where do you live?</label>
+                    <label htmlFor="apply-location" className="mb-2 block text-sm font-medium text-ink-soft">
+                      Where do you live?
+                    </label>
                     <input
+                      id="apply-location"
                       className="field rounded-xl"
                       value={form.location}
                       onChange={e => setForm({ ...form, location: e.target.value })}
@@ -327,10 +336,11 @@ export default function JobPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">
+                    <label htmlFor="apply-experience" className="mb-2 block text-sm font-medium text-ink-soft">
                       Experience <span className="font-normal text-ink-faint">optional</span>
                     </label>
                     <input
+                      id="apply-experience"
                       className="field rounded-xl"
                       value={form.experience}
                       onChange={e => setForm({ ...form, experience: e.target.value })}
@@ -338,10 +348,11 @@ export default function JobPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">
+                    <label htmlFor="apply-message" className="mb-2 block text-sm font-medium text-ink-soft">
                       Anything else? <span className="font-normal text-ink-faint">optional</span>
                     </label>
                     <textarea
+                      id="apply-message"
                       className="field rounded-xl"
                       rows="3"
                       value={form.message}
@@ -403,8 +414,11 @@ export default function JobPage() {
               className="mt-4 space-y-3"
             >
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">What is wrong?</label>
+                <label htmlFor="report-reason" className="mb-2 block text-sm font-medium text-ink-soft">
+                  What is wrong?
+                </label>
                 <select
+                  id="report-reason"
                   className="field rounded-xl"
                   value={reportForm.reason}
                   onChange={e => setReportForm({ ...reportForm, reason: e.target.value })}
@@ -419,10 +433,11 @@ export default function JobPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">
+                <label htmlFor="report-details" className="mb-2 block text-sm font-medium text-ink-soft">
                   Details <span className="font-normal text-ink-faint">optional</span>
                 </label>
                 <textarea
+                  id="report-details"
                   className="field rounded-xl"
                   rows="3"
                   maxLength="1000"

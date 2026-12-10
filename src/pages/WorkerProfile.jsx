@@ -136,6 +136,15 @@ export default function WorkerProfile() {
                   </div>
                 </div>
               )}
+              {!worker.bio &&
+                !worker.area &&
+                (worker.skills || []).length === 0 &&
+                (worker.availability || []).length === 0 && (
+                  <p className="mt-5 text-[14px] leading-relaxed text-ink-soft">
+                    This person has not added details to their profile yet. Post the job you need and everyone on the
+                    board can apply.
+                  </p>
+                )}
             </section>
 
             <section className="mt-5 neu-inset rounded-[1.5rem] p-6">

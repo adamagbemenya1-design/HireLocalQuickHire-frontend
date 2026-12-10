@@ -102,8 +102,11 @@ export default function AdminLogin() {
 
           <form onSubmit={submit} className="mt-6 space-y-3.5">
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Email</label>
+              <label htmlFor="admin-email" className="mb-2 block text-sm font-medium text-ink-soft">
+                Email
+              </label>
               <input
+                id="admin-email"
                 type="email"
                 className="field rounded-xl"
                 value={form.email}
@@ -115,8 +118,11 @@ export default function AdminLogin() {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Password</label>
+              <label htmlFor="admin-password" className="mb-2 block text-sm font-medium text-ink-soft">
+                Password
+              </label>
               <input
+                id="admin-password"
                 type="password"
                 className="field rounded-xl"
                 value={form.password}

@@ -102,6 +102,9 @@ export function JobCard({ job, action }) {
    phone number is never on this card, contact starts with an application. */
 export function WorkerCard({ worker }) {
   const meta = [worker.area, ...(worker.availability || []).slice(0, 1)].filter(Boolean)
+  /* A new account can be on the board before it is filled in. Say that
+     plainly instead of leaving a card with a name and empty space. */
+  const noDetails = meta.length === 0 && (worker.skills || []).length === 0
 
   return (
     <article className="glass-plate flex h-full flex-col items-center rounded-2xl px-5 py-6 text-center">
@@ -130,7 +133,11 @@ export function WorkerCard({ worker }) {
         </span>
       </div>
 
-      {meta.length > 0 && <p className="mt-1 text-[11px] text-ink-muted">{meta.join(' · ')}</p>}
+      {meta.length > 0 ? (
+        <p className="mt-1 text-[11px] text-ink-muted">{meta.join(' · ')}</p>
+      ) : (
+        noDetails && <p className="mt-1 text-[11px] text-ink-muted">No details added yet</p>
+      )}
 
       {(worker.skills || []).length > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">

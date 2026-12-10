@@ -74,6 +74,10 @@ export default function Home() {
       setMe(res.user)
       setAuthOpen(false)
       setForm(EMPTY_FORM)
+      /* A new worker goes to their board, where a prompt asks for the area,
+         the skills and the photo that make the profile useful. Signing in
+         again keeps the person on this page so they can browse. */
+      if (mode === 'signup' && isSeeker(res.user)) nav('/find-work')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -136,8 +140,26 @@ export default function Home() {
           </a>
 
           <div className="flex items-center gap-2">
-            {/* No account button here: signing in and the account links live
-                in the menu, so the header carries only the brand and the menu. */}
+            {/* The account button sits in the header again, so signing in is
+                one tap from the front page instead of a trip through the menu. */}
+            {!me ? (
+              <button
+                type="button"
+                onClick={() => openAccount('login')}
+                className="neu-btn neu-btn-sm rounded-xl"
+              >
+                Log in
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => nav(accountPath)}
+                className="neu-btn neu-btn-sm max-w-[44vw] truncate rounded-xl"
+                title={accountLabel}
+              >
+                {accountLabel}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMenuOpen(v => !v)}
@@ -423,8 +445,14 @@ export default function Home() {
             <form onSubmit={submit} className="mt-5 space-y-4">
               {mode === 'signup' && role === 'employer' && (
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-ink-soft">Business name</label>
+                  <label
+                    htmlFor="auth-business-name"
+                    className="mb-2 block text-sm font-medium text-ink-soft"
+                  >
+                    Business name
+                  </label>
                   <input
+                    id="auth-business-name"
                     className="field rounded-xl"
                     value={form.business_name}
                     onChange={e => setForm({ ...form, business_name: e.target.value })}
@@ -438,8 +466,11 @@ export default function Home() {
               {mode === 'signup' && role === 'seeker' && (
                 <>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">Full name</label>
+                    <label htmlFor="auth-full-name" className="mb-2 block text-sm font-medium text-ink-soft">
+                      Full name
+                    </label>
                     <input
+                      id="auth-full-name"
                       className="field rounded-xl"
                       value={form.full_name}
                       onChange={e => setForm({ ...form, full_name: e.target.value })}
@@ -449,8 +480,11 @@ export default function Home() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">Phone number</label>
+                    <label htmlFor="auth-phone" className="mb-2 block text-sm font-medium text-ink-soft">
+                      Phone number
+                    </label>
                     <input
+                      id="auth-phone"
                       className="field rounded-xl"
                       value={form.phone}
                       onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -461,10 +495,11 @@ export default function Home() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-ink-soft">
+                    <label htmlFor="auth-skills" className="mb-2 block text-sm font-medium text-ink-soft">
                       Skills <span className="font-normal text-ink-faint">optional</span>
                     </label>
                     <input
+                      id="auth-skills"
                       className="field rounded-xl"
                       value={form.skills}
                       onChange={e => setForm({ ...form, skills: e.target.value })}
@@ -479,8 +514,11 @@ export default function Home() {
               )}
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">Email</label>
+                <label htmlFor="auth-email" className="mb-2 block text-sm font-medium text-ink-soft">
+                  Email
+                </label>
                 <input
+                  id="auth-email"
                   type="email"
                   className="field rounded-xl"
                   value={form.email}
@@ -491,8 +529,11 @@ export default function Home() {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium text-ink-soft">Password</label>
+                <label htmlFor="auth-password" className="mb-2 block text-sm font-medium text-ink-soft">
+                  Password
+                </label>
                 <input
+                  id="auth-password"
                   type="password"
                   className="field rounded-xl"
                   value={form.password}
@@ -501,6 +542,20 @@ export default function Home() {
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   required
                 />
+                {mode === 'login' && (
+                  <p className="mt-2 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthOpen(false)
+                        nav('/reset-password')
+                      }}
+                      className="text-[12px] font-semibold text-brand hover:underline"
+                    >
+                      Forgot your password?
+                    </button>
+                  </p>
+                )}
               </div>
 
               {error && <p className="neu-inset rounded-xl px-3 py-2 text-sm font-medium text-danger">{error}</p>}
@@ -550,6 +605,9 @@ export default function Home() {
           <span>HireLocal QuickHire — staff today, real people.</span>
           <span className="flex items-center gap-3">
             <span>Post · Apply · Shortlist · Hire</span>
+            <Link to="/support" className="font-semibold text-brand hover:underline">
+              Support
+            </Link>
           </span>
         </div>
       </footer>

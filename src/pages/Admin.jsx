@@ -251,13 +251,21 @@ function Users({ onError, onFlash, onRefresh }) {
         }}
         className="mb-4 grid gap-2 sm:grid-cols-[160px_1fr_auto]"
       >
-        <select className="field rounded-xl" value={role} onChange={e => setRole(e.target.value)}>
+        <select
+          id="admin-user-role"
+          aria-label="Role"
+          className="field rounded-xl"
+          value={role}
+          onChange={e => setRole(e.target.value)}
+        >
           <option value="">All roles</option>
           <option value="jobseeker">Job seekers</option>
           <option value="employer">Employers</option>
           <option value="admin">Admins</option>
         </select>
         <input
+          id="admin-user-search"
+          aria-label="Search by name, email or area"
           className="field rounded-xl"
           placeholder="Search by name, email or area"
           value={q}
@@ -407,6 +415,8 @@ function Jobs({ onError, onFlash }) {
         className="mb-4 flex gap-2"
       >
         <input
+          id="admin-job-search"
+          aria-label="Search by title, area or category"
           className="field flex-1 rounded-xl"
           placeholder="Search by title, area or category"
           value={q}

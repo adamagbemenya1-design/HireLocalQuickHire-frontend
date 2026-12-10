@@ -8,6 +8,11 @@ const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
    so every call is cut off after 15 seconds */
 const TIMEOUT_MS = 15000
 
+/* Development advice belongs on the developer's screen, never on a
+   customer's. A real visitor gets a sentence they can act on instead of a
+   command to run in a terminal. */
+const DEV = import.meta.env.DEV
+
 export async function api(path, opts = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -37,8 +42,16 @@ export async function api(path, opts = {}) {
        dead token and bouncing the person back to the login box. */
     if (res.status === 401) clearToken()
 
-    /* the Express API answers with "message"; "error" is the fallback key */
-    if (!res.ok) throw new Error(data.error || data.message || 'Request failed')
+    /* The server answers with a plain sentence in "message". Only that text
+       reaches the user. If a reply has no clear sentence, show a safe one. */
+    if (!res.ok) {
+      const serverText = typeof data.message === 'string' ? data.message : ''
+      const looksTechnical = /server|backend|database|mongodb|smtp|endpoint|json|500|failed/i.test(serverText)
+      if (serverText && res.status < 500) {
+        throw new Error(looksTechnical ? 'Something went wrong. Check what you entered and try again.' : serverText)
+      }
+      throw new Error('Something went wrong on our side. Try again in a moment. If the problem stays, write to support and say what happened.')
+    }
 
     /* /auth/me and /auth/login both return { user: {...} } */
     if (data.user) data.user = normalizeUser(data.user)
@@ -46,12 +59,14 @@ export async function api(path, opts = {}) {
     return data
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error('The server is taking too long to answer. Check that the backend is running, then try again.')
+      throw new Error('This is taking longer than usual. Check your connection and try again.')
     }
 
-    /* fetch itself failed: the backend is not listening on port 5000 */
+    /* fetch itself failed: nothing answered. The user only needs to know
+       to check the connection; the reason stays in the developer console. */
     if (err instanceof TypeError) {
-      throw new Error('Cannot reach the backend. Start it with: cd backend && npm run dev')
+      if (DEV) console.warn('[api] connection failed:', err.message)
+      throw new Error('We could not reach HireLocal. Check your connection and try again.')
     }
 
     throw err

@@ -97,6 +97,9 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
   const [busyId, setBusyId] = useState(null)
+  /* the applicant list is paged: twenty at a time, with a way to ask for more */
+  const [appPaging, setAppPaging] = useState({ page: 1, total: 0, has_more: false })
+  const [moreApps, setMoreApps] = useState(false)
   /* the two dialogs: an offer being written, and a completed job being rated */
   const [offerFor, setOfferFor] = useState(null)
   const [offerForm, setOfferForm] = useState({ pay: '', start_date: '', note: '' })
@@ -123,10 +126,10 @@ export default function Dashboard() {
       const toSelect = selectId || selectedId || j.jobs[0]?.id || null
       setSelectedId(toSelect)
       if (toSelect) {
-        const a = await api(`/jobs/${toSelect}/applications`)
-        setApps(a.applications)
+        await fetchApps(toSelect)
       } else {
         setApps([])
+        setAppPaging({ page: 1, total: 0, has_more: false })
       }
     } catch {
       nav('/')
@@ -139,8 +142,7 @@ export default function Dashboard() {
     setSelectedId(jobId)
     setNote('')
     setError('')
-    const a = await api(`/jobs/${jobId}/applications`)
-    setApps(a.applications)
+    await fetchApps(jobId)
   }
 
   useEffect(() => {
@@ -154,10 +156,30 @@ export default function Dashboard() {
     setTimeout(() => setNote(''), 3500)
   }
 
+  /* One page of applicants. `append` keeps the twenty already on screen and
+     adds the next twenty, so "Show more" does not jump the list. */
+  async function fetchApps(jobId, page = 1, append = false) {
+    const res = await api(`/jobs/${jobId}/applications?page=${page}&limit=20`)
+    setApps(prev => (append ? [...prev, ...res.applications] : res.applications))
+    setAppPaging({ page: res.page, total: res.total, has_more: res.has_more })
+  }
+
   async function refreshApps(jobId = selectedId) {
     if (!jobId) return
-    const a = await api(`/jobs/${jobId}/applications`)
-    setApps(a.applications)
+    await fetchApps(jobId)
+  }
+
+  async function loadMoreApps() {
+    if (!selectedId || !appPaging.has_more) return
+    setMoreApps(true)
+    setError('')
+    try {
+      await fetchApps(selectedId, appPaging.page + 1, true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setMoreApps(false)
+    }
   }
 
   async function logout() {
@@ -455,18 +477,25 @@ export default function Dashboard() {
                 {showForm && (
                   <form onSubmit={createJob} className="neu mb-3 space-y-2.5 rounded-2xl p-4">
                     <div className="mb-1 text-sm font-semibold text-ink">New job</div>
+                    <label htmlFor="dash-job-title" className="sr-only">
+                      Job title
+                    </label>
                     <input
+                      id="dash-job-title"
                       className="field rounded-xl"
                       placeholder="Job title, e.g. Weekend waiter"
                       value={form.title}
                       onChange={e => setForm({ ...form, title: e.target.value })}
                       required
                     />
+                    <label htmlFor="dash-job-category" className="sr-only">
+                      Category
+                    </label>
                     <select
+                      id="dash-job-category"
                       className="field rounded-xl"
                       value={form.category}
                       onChange={e => setForm({ ...form, category: e.target.value })}
-                      aria-label="Category"
                     >
                       {CATEGORIES.map(c => (
                         <option key={c} value={c}>
@@ -474,7 +503,11 @@ export default function Dashboard() {
                         </option>
                       ))}
                     </select>
+                    <label htmlFor="dash-job-location" className="sr-only">
+                      Location
+                    </label>
                     <input
+                      id="dash-job-location"
                       className="field rounded-xl"
                       placeholder="Location (e.g. Osu, Accra)"
                       value={form.location}
@@ -482,10 +515,11 @@ export default function Dashboard() {
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <select
+                        id="dash-job-type"
+                        aria-label="Job type"
                         className="field rounded-xl"
                         value={form.job_type}
                         onChange={e => setForm({ ...form, job_type: e.target.value })}
-                        aria-label="Job type"
                       >
                         {JOB_TYPES.map(t => (
                           <option key={t} value={t}>
@@ -494,6 +528,8 @@ export default function Dashboard() {
                         ))}
                       </select>
                       <input
+                        id="dash-job-pay"
+                        aria-label="Pay"
                         className="field rounded-xl"
                         placeholder="Pay, e.g. GHS 150/day"
                         value={form.pay}
@@ -502,12 +538,16 @@ export default function Dashboard() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <input
+                        id="dash-job-day"
+                        aria-label="Day"
                         className="field rounded-xl"
                         placeholder="Day, e.g. Saturday"
                         value={form.start_date}
                         onChange={e => setForm({ ...form, start_date: e.target.value })}
                       />
                       <input
+                        id="dash-job-shift"
+                        aria-label="Shift"
                         className="field rounded-xl"
                         placeholder="Shift, e.g. 6pm – 11pm"
                         value={form.shift}
@@ -515,10 +555,11 @@ export default function Dashboard() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-ink-muted">
+                      <label htmlFor="dash-job-headcount" className="mb-1 block text-[11px] font-medium text-ink-muted">
                         People needed
                       </label>
                       <input
+                        id="dash-job-headcount"
                         type="number"
                         min="1"
                         max="100"
@@ -527,7 +568,11 @@ export default function Dashboard() {
                         onChange={e => setForm({ ...form, headcount: Number(e.target.value) || 1 })}
                       />
                     </div>
+                    <label htmlFor="dash-job-description" className="sr-only">
+                      What the job involves
+                    </label>
                     <textarea
+                      id="dash-job-description"
                       className="field rounded-xl"
                       rows="3"
                       placeholder="What does the job involve?"
@@ -703,11 +748,23 @@ export default function Dashboard() {
                     </div>
 
                     <div className="mt-5 border-t border-hairline pt-5">
-                      <div className="mb-4 flex items-center justify-between px-1">
+                      <div className="mb-4 flex items-center justify-between gap-2 px-1">
                         <h3 className="text-[13px] font-semibold text-ink">Applicants</h3>
-                        <span className="neu-inset rounded-full px-2.5 py-0.5 text-[11px] font-bold text-ink-soft">
-                          {apps.length}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {appPaging.has_more && (
+                            <button
+                              type="button"
+                              onClick={loadMoreApps}
+                              disabled={moreApps}
+                              className="neu-btn neu-btn-xs rounded-lg"
+                            >
+                              {moreApps ? 'Loading…' : 'Show more'}
+                            </button>
+                          )}
+                          <span className="neu-inset rounded-full px-2.5 py-0.5 text-[11px] font-bold text-ink-soft">
+                            {appPaging.total || apps.length}
+                          </span>
+                        </div>
                       </div>
 
                       {apps.length === 0 ? (
@@ -870,8 +927,11 @@ export default function Dashboard() {
         <Modal title="Send a hiring offer" subtitle={`${offerFor.name} · ${selected?.title || ''}`} onClose={() => setOfferFor(null)}>
           <form onSubmit={sendOffer} className="space-y-3.5">
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">Pay</label>
+              <label htmlFor="offer-pay" className="mb-2 block text-sm font-medium text-ink-soft">
+                Pay
+              </label>
               <input
+                id="offer-pay"
                 className="field rounded-xl"
                 value={offerForm.pay}
                 onChange={e => setOfferForm({ ...offerForm, pay: e.target.value })}
@@ -880,10 +940,11 @@ export default function Dashboard() {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">
+              <label htmlFor="offer-start" className="mb-2 block text-sm font-medium text-ink-soft">
                 Start <span className="font-normal text-ink-faint">optional</span>
               </label>
               <input
+                id="offer-start"
                 className="field rounded-xl"
                 value={offerForm.start_date}
                 onChange={e => setOfferForm({ ...offerForm, start_date: e.target.value })}
@@ -891,10 +952,11 @@ export default function Dashboard() {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">
+              <label htmlFor="offer-note" className="mb-2 block text-sm font-medium text-ink-soft">
                 Note <span className="font-normal text-ink-faint">optional</span>
               </label>
               <textarea
+                id="offer-note"
                 className="field rounded-xl"
                 rows="3"
                 value={offerForm.note}
@@ -941,10 +1003,11 @@ export default function Dashboard() {
               </div>
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink-soft">
+              <label htmlFor="review-comment" className="mb-2 block text-sm font-medium text-ink-soft">
                 Comment <span className="font-normal text-ink-faint">optional</span>
               </label>
               <textarea
+                id="review-comment"
                 className="field rounded-xl"
                 rows="3"
                 maxLength="500"
